@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 
 const IS_LOCAL_HOST = /^(127\.|localhost|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(window.location.hostname);
-const GCORE_CDN_BASE = "https://gcore.jsdelivr.net/gh/hqm1026131753/nanohydra-go-3d-showcase@v2-cn/";
+const GCORE_CDN_BASE = "https://gcore.jsdelivr.net/gh/hqm1026131753/nanohydra-go-3d-showcase@c6257c2/";
 
 const sharedDraco = new DRACOLoader();
 sharedDraco.setDecoderPath(
