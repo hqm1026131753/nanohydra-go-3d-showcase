@@ -1113,9 +1113,9 @@ function smoothStepRange(x, a, b) {
 // Keyframe table across s ∈ [0..1]:
 // [s, camX, camY, camZ, tgtX, tgtY, tgtZ, posX, posY, posZ, rotX, rotY, rotZ, shadowVis, centerLock, climateVis]
 const TIMELINE_KEYS = [
-  // ACT 01 [0.000..0.072]: Overhead Luxury Skincare Vanity — Heroic 0.485m Close-Up Framing (1:1 Native Scale) & Flush Grounding!
-  [0.000,  0.000, 0.485, 0.058,  0.000, 0.012, 0.000,  0.041, 0.0152, 0.026,  -1.36,  1.48, -0.38,  1.0, 0.0, 0.0],
-  [0.055,  0.000, 0.420, 0.195,  0.000, 0.030, 0.000,  0.018, 0.0120, 0.010,  -0.68,  1.92, -0.35,  0.0, 0.5, 0.0],
+  // ACT 01 [0.000..0.072]: Overhead Luxury Skincare Vanity — Balanced 0.575m Hero Framing (1:1 Native Scale) & Flush Grounding!
+  [0.000,  0.000, 0.575, 0.068,  0.000, 0.010, 0.000,  0.038, 0.0152, 0.025,  -1.36,  1.48, -0.38,  1.0, 0.0, 0.0],
+  [0.055,  0.000, 0.475, 0.205,  0.000, 0.030, 0.000,  0.016, 0.0120, 0.010,  -0.68,  1.92, -0.35,  0.0, 0.5, 0.0],
 
   // ACT 02 [0.092..0.212]: Dead-Center Solo 3D Product -> 360° Spin -> Sub-Pixel Registered Photorealistic Hand PNG Composite!
   [0.096,  0.00, 0.0585, 0.46, 0.00, 0.0585, 0.00,    0.000,  0.000, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
