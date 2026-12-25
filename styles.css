@@ -50,6 +50,41 @@
   font-style: normal;
   font-display: swap;
 }
+@font-face {
+  font-family: "Gilroy";
+  src: local("Gilroy-RegularItalic"), local("Gilroy-Regular-Italic"), url("./assets/fonts/Gilroy-RegularItalic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gilroy";
+  src: local("Gilroy-MediumItalic"), local("Gilroy-Medium-Italic"), url("./assets/fonts/Gilroy-MediumItalic.ttf") format("truetype");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gilroy";
+  src: local("Gilroy-SemiBoldItalic"), local("Gilroy-Semi-Bold-Italic"), url("./assets/fonts/Gilroy-SemiBoldItalic.ttf") format("truetype");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gilroy";
+  src: local("Gilroy-BoldItalic"), local("Gilroy-Bold-Italic"), url("./assets/fonts/Gilroy-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gilroy";
+  src: local("Gilroy-ExtraBoldItalic"), local("Gilroy-Extra-Bold-Italic"), url("./assets/fonts/Gilroy-ExtraBoldItalic.ttf") format("truetype");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
 
 :root {
   --obsidian: #110b0e;
@@ -85,7 +120,8 @@ body[data-theme="void"] {
 
 body[data-theme="vanity"],
 body[data-theme="refill"],
-body[data-theme="pearl"] {
+body[data-theme="pearl"],
+body[data-theme="cadwhite"] {
   --ui-fg: #221418;
   --ui-fg-inv: #faf2ef;
 }
@@ -218,6 +254,16 @@ body[data-theme="vanity"] .o-dashline {
   transition: opacity 0.55s ease;
 }
 body.in-finale-stage #finale-top-spotlight {
+  opacity: 1;
+}
+#cad-white-stage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse 72vw 68vh at 50% 50%, #ffffff 0%, #f7f7f9 62%, #ededf1 100%);
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body[data-theme="cadwhite"] #cad-white-stage {
   opacity: 1;
 }
 body[data-theme="pearl"] #cycles-env-stage {
@@ -385,8 +431,23 @@ body[data-theme="pearl"] #botanical-shadow-overlay {
   transform: translateY(-8px);
   transition: opacity 0.32s ease, transform 0.32s ease, color 0.35s ease;
 }
-.header-logo .hl-brand { font-weight: 600; }
-.header-logo .hl-model { font-weight: 800; }
+.header-logo .hl-brand {
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+.header-logo .hl-go-pill {
+  font-weight: 600;
+  font-style: normal;
+  font-size: 0.68em;
+  line-height: 1;
+  padding: 2.5px 7.5px 3px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 body.past-hero .header-logo {
   opacity: 1;
   transform: translateY(0);
@@ -524,7 +585,7 @@ body[data-theme="vanity"] #right-scroll-fill {
   pointer-events: none;
   transition: opacity 0.35s ease;
 }
-body.past-hero:not(.in-rail-stage):not(.in-finale-stage):not([data-theme="pearl"]):not(.in-vanity-return) #floating-sku-bar {
+body.past-hero:not(.in-rail-stage):not(.in-finale-stage):not([data-theme="pearl"]):not([data-theme="cadwhite"]):not(.in-vanity-return) #floating-sku-bar {
   opacity: 1;
   pointer-events: auto;
 }
@@ -704,6 +765,7 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 .ui-stage.is-active .oryzo-left-rail,
 .ui-stage.is-active .refill-timeline-bar,
 .ui-stage.is-active .vanity-return-pills,
+.ui-stage.is-active .cad-bottom-bar,
 .ui-stage.is-active .ai-hover-hint-box {
   pointer-events: auto;
 }
@@ -815,32 +877,50 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 .hero-wordmark-wrap {
   position: absolute;
   top: 56px;
-  left: 34px;
+  left: 38px;
   transform-origin: top left;
   will-change: transform, opacity, filter;
 }
 .hero-colossal {
   font-family: var(--font-display);
-  font-size: clamp(72px, 9.6vw, 144px);
-  line-height: 0.88;
-  letter-spacing: -0.038em;
-  color: #221418;
-  display: flex;
-  align-items: baseline;
-  gap: 0.14em;
+  font-size: clamp(58px, 6.8vw, 104px);
+  line-height: 0.96;
+  letter-spacing: -0.022em;
+  color: #161013;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22em;
 }
-.hero-colossal .hw-brand { font-weight: 600; }
-.hero-colossal .hw-model { font-weight: 800; }
+.hero-colossal .hw-brand {
+  font-weight: 600;
+  font-style: italic;
+  padding-right: 0.03em;
+}
+.hero-colossal .hw-go-pill {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-style: normal;
+  font-size: 0.54em;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  padding: 0.19em 0.48em 0.21em;
+  border: 0.062em solid currentColor;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(0.02em);
+}
 
 .hero-lead-box {
   position: absolute;
-  left: 61.5vw;
-  top: 48%;
+  left: 64.5vw;
+  top: 52%;
   transform: translateY(-35%);
-  max-width: 388px;
+  max-width: 368px;
   font-family: var(--font-sans);
-  font-size: clamp(18px, 1.48vw, 22px);
-  line-height: 1.35;
+  font-size: clamp(17px, 1.42vw, 21px);
+  line-height: 1.36;
   font-weight: 600;
   letter-spacing: -0.015em;
   color: #26161b;
@@ -1583,6 +1663,73 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
   font-size: 10.5px;
   font-weight: 600;
   opacity: 0.68;
+}
+
+.bridge-empty-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Act 5 Pure Studio CAD Stage Typography & Bottom Selector (1:1 Fig 3!) */
+.cad-stage-head {
+  position: absolute;
+  top: 66px;
+  left: 44px;
+  max-width: 560px;
+  color: #1c1317;
+  will-change: transform, opacity;
+}
+.cad-stage-title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.8vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.028em;
+  line-height: 1.02;
+  margin-bottom: 6px;
+}
+.cad-stage-sub {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(28, 19, 23, 0.68);
+  line-height: 1.42;
+}
+.cad-bottom-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(26, 18, 22, 0.88);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 36px rgba(26, 18, 22, 0.14);
+  white-space: nowrap;
+}
+.cad-pill {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(250, 241, 236, 0.78);
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.cad-pill.active {
+  background: #ffffff;
+  color: #191115;
 }
 
 .vanity-return-pills {

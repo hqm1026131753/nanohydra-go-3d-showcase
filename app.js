@@ -9,7 +9,7 @@ import {
   HandRig3D,
   ExplodedHardwareRig,
   RefillSequenceRig,
-} from "./scene-skincare.js?v=v3_oryzo_3";
+} from "./scene-skincare.js?v=v4_cad_2";
 
 // ============================================================================
 // 0. CAD BLUEPRINT PRELOADER
@@ -70,7 +70,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
 
@@ -130,22 +130,24 @@ controls.enabled = false;
 const hemiLight = new THREE.HemisphereLight(0xfffaf8, 0xd8c4bc, 0.72);
 scene.add(hemiLight);
 
-const sunKeyLight = new THREE.DirectionalLight(0xfff4ea, 2.30);
-sunKeyLight.position.set(-0.34, 0.62, 0.36);
+// Exact 1:1 Cycles MorningSun light direction (+0.264, +0.463, +0.846) -> casts soft warm shadows toward (-0.264, 0, -0.846)!
+const sunKeyLight = new THREE.DirectionalLight(0xfff4ea, 2.25);
+sunKeyLight.position.set(0.264, 0.463, 0.846);
 sunKeyLight.castShadow = true;
-sunKeyLight.shadow.mapSize.set(1024, 1024);
+sunKeyLight.shadow.mapSize.set(2048, 2048);
 sunKeyLight.shadow.camera.near = 0.05;
-sunKeyLight.shadow.camera.far = 2.0;
-sunKeyLight.shadow.camera.left = -0.32;
-sunKeyLight.shadow.camera.right = 0.32;
-sunKeyLight.shadow.camera.top = 0.32;
-sunKeyLight.shadow.camera.bottom = -0.32;
-sunKeyLight.shadow.bias = -0.0008;
-sunKeyLight.shadow.normalBias = 0.018;
+sunKeyLight.shadow.camera.far = 2.2;
+sunKeyLight.shadow.camera.left = -0.18;
+sunKeyLight.shadow.camera.right = 0.18;
+sunKeyLight.shadow.camera.top = 0.18;
+sunKeyLight.shadow.camera.bottom = -0.18;
+sunKeyLight.shadow.bias = -0.0005;
+sunKeyLight.shadow.normalBias = 0.012;
+sunKeyLight.shadow.radius = 6.5;
 scene.add(sunKeyLight);
 
 const chamferFillLight = new THREE.DirectionalLight(0xfffdf9, 1.15);
-chamferFillLight.position.set(0.42, 0.28, 0.38);
+chamferFillLight.position.set(-0.38, 0.32, 0.42);
 scene.add(chamferFillLight);
 
 const rimGlowLight = new THREE.DirectionalLight(0xffdde6, 1.35);
@@ -172,9 +174,9 @@ const state = {
   btnOPress: 0,
   handBlend: 0,
   userToggledMistInHand: false,
-  climateTemp: 0.96,      // [0..1] 0.0 = -10°C Cold, 1.0 = +45°C Heat
+  climateTemp: 1.00,      // [0..1] 0.0 = -10°C Cold, 1.0 = +45°C Heat
   userTouchedClimate: false,
-  bpFocusModule: 0,       // Act 5 internal draft highlight [0..3]
+  bpFocusModule: -1,      // Act 5 CAD module highlight (-1 = all 7 columns, 0..3 = group)
   refillManualU: null,
   refillAutoPlaying: false,
   freeOrbitLab: false,
@@ -489,20 +491,12 @@ function updateMistParticles(dt, elapsed, active, climateBlend, tempNorm) {
   _nozWorld.set(-0.0315, 0.0974, 0).applyMatrix4(heroUnit.spinGroup.matrixWorld);
   _nozDir.set(-1, 0, 0).transformDirection(heroUnit.spinGroup.matrixWorld).normalize();
 
-  if (climateBlend > 0.35) {
-    mistMat.color.copy(_mistColdCol).lerp(_mistHotCol, tempNorm);
+  // Pure, consistent, natural translucent skincare mist color across ALL climates (-10°C to +45°C) and ALL acts!
+  mistMat.color.setHex(0xf4f9fc);
+  if (state.handBlend > 0.25) {
     mistMat.opacity = 0.92;
-    mistMat.size = 0.029;
-  } else if (state.handBlend > 0.25) {
-    mistMat.color.setHex(0xebf8ff);
-    mistMat.opacity = 0.95;
-    mistMat.size = 0.031;
-  } else if (state.s >= 0.575 && state.s < 0.700) {
-    mistMat.color.setHex(0xd8ecff);
-    mistMat.opacity = 0.95;
-    mistMat.size = 0.029;
+    mistMat.size = 0.030;
   } else {
-    mistMat.color.setHex(0xf4fbff);
     mistMat.opacity = 0.88;
     mistMat.size = 0.027;
   }
@@ -596,7 +590,7 @@ Promise.all([
   stageGroup.add(companionUnit.root);
 
   handRig = new HandRig3D(heroUnit.root);
-  explodedRig = new ExplodedHardwareRig(heroUnit.spinGroup, heroUnit.overlayRecords);
+  explodedRig = new ExplodedHardwareRig(heroUnit.spinGroup, heroUnit.overlayRecords, heroUnit.mats.sideSatinMat);
   refillRig = new RefillSequenceRig(heroUnit.spinGroup, halftoneTex);
 
   await Promise.all([
@@ -897,39 +891,14 @@ function buildExplodedCalloutsDom() {
 
 document.querySelectorAll("[data-bp-focus]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    setExplodedFocus(parseInt(btn.dataset.bpFocus, 10) || 0);
+    const v = parseInt(btn.dataset.bpFocus, 10);
+    setExplodedFocus(Number.isNaN(v) ? -1 : v);
     sfx.playClick(920);
   });
 });
 
-const _expProj = new THREE.Vector3();
-function updateExplodedCallouts(explodeU) {
-  const show = explodeU > 0.42 && heroUnit && explodedRig;
-  expOverlay?.classList.toggle("visible", Boolean(show));
-  if (!show) return;
-
-  const W = window.innerWidth, H = window.innerHeight;
-  expSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  heroUnit.spinGroup.updateWorldMatrix(true, false);
-
-  expDomItems.forEach(({ sp, card, line, dot }, idx) => {
-    _expProj.copy(explodedRig.calloutAnchors[idx]).applyMatrix4(heroUnit.spinGroup.matrixWorld).project(camera);
-    const ax = (_expProj.x * 0.5 + 0.5) * W;
-    const ay = (-_expProj.y * 0.5 + 0.5) * H;
-
-    const isLeft = sp.side === "left";
-    const cardX = isLeft ? 366 : Math.max(760, W - 252);
-    const cardY = Math.round(H * (sp.slot === 0 ? 0.14 : 0.72));
-    card.style.left = `${cardX}px`;
-    card.style.top = `${cardY}px`;
-
-    const ex = isLeft ? cardX + 224 : cardX;
-    const ey = cardY + 32;
-    const kx = isLeft ? ex + 26 : ex - 26;
-    line.setAttribute("points", `${ex},${ey} ${kx},${ey} ${ax.toFixed(1)},${ay.toFixed(1)}`);
-    dot.setAttribute("cx", ax.toFixed(1));
-    dot.setAttribute("cy", ay.toFixed(1));
-  });
+function updateExplodedCallouts(_explodeU) {
+  expOverlay?.classList.remove("visible");
 }
 
 // Act 6 Refill Stepper & Auto-Play Controls
@@ -1143,9 +1112,9 @@ function smoothStepRange(x, a, b) {
 // Keyframe table across s ∈ [0..1]:
 // [s, camX, camY, camZ, tgtX, tgtY, tgtZ, posX, posY, posZ, rotX, rotY, rotZ, shadowVis, centerLock, climateVis]
 const TIMELINE_KEYS = [
-  // ACT 01 [0.000..0.072]: Overhead Luxury Skincare Vanity (exact match to vanity_unified_act1.jpg!)
-  [0.000,  0.00, 1.01, 0.10,   0.008, 0.004, 0.004,   0.032, 0.017, 0.014,  -1.22,  1.48, -0.38,  1.0, 0.0, 0.0],
-  [0.055,  0.00, 0.72, 0.24,   0.004, 0.028, 0.002,   0.014, 0.012, 0.006,  -0.68,  1.92, -0.35,  0.0, 0.5, 0.0],
+  // ACT 01 [0.000..0.072]: Overhead Luxury Skincare Vanity — Larger 0.72m Hero Framing & Flush Grounding!
+  [0.000,  0.00, 0.72, 0.080,  0.006, 0.006, 0.006,  -0.004, 0.0152, 0.014,  -1.36,  1.48, -0.38,  1.0, 0.0, 0.0],
+  [0.055,  0.00, 0.56, 0.220,  0.002, 0.032, 0.002,  -0.002, 0.0120, 0.006,  -0.68,  1.92, -0.35,  0.0, 0.5, 0.0],
 
   // ACT 02 [0.092..0.212]: Dead-Center Solo 3D Product (centerLock=1!) -> 360° Spin -> Caught by Real 3D Hand!
   [0.096,  0.00, 0.0585, 0.46, 0.00, 0.0585, 0.00,    0.000,  0.000, 0.000,  -0.05,  2.50, -0.32,  0.0, 1.0, 0.0],
@@ -1157,22 +1126,23 @@ const TIMELINE_KEYS = [
   [0.264, -0.48, 0.0585, 0.14, 0.00, 0.0585, 0.00,    0.000, 0.000, 0.000,   0.02,  0.34, -0.10,  0.0, 1.0, 0.0],
   [0.374, -0.34, 0.078,  0.41, -0.03, 0.066, -0.02,   0.022, 0.003, 0.000,   0.01,  0.24,  0.00,  1.0, 0.0, 0.0],
 
-  // ACT 04 [0.380..0.490]: Exact Matched Cycles Skincare Vanity -> Cold (-10°C) & Hot (+45°C) Cycles Blend!
+  // ACT 04 [0.380..0.490]: Exact Matched Cycles Skincare Vanity -> Smooth Cold (-10°C) & Hot (+45°C) Crossfade!
   [0.382, -0.34, 0.078,  0.41, -0.03, 0.066, -0.02,   0.022, 0.003, 0.000,   0.01,  0.24,  0.00,  1.0, 0.0, 0.0],
-  [0.440, -0.34, 0.078,  0.41, -0.03, 0.066, -0.02,   0.022, 0.003, 0.000,   0.01,  0.24,  0.00,  1.0, 0.0, 1.0],
+  [0.408, -0.34, 0.078,  0.41, -0.03, 0.066, -0.02,   0.022, 0.003, 0.000,   0.01,  0.24,  0.00,  1.0, 0.0, 0.0],
+  [0.436, -0.34, 0.078,  0.41, -0.03, 0.066, -0.02,   0.022, 0.003, 0.000,   0.01,  0.24,  0.00,  1.0, 0.0, 1.0],
   [0.484, -0.34, 0.078,  0.41, -0.03, 0.066, -0.02,   0.022, 0.003, 0.000,   0.01,  0.24,  0.00,  1.0, 0.0, 1.0],
 
-  // ACT 05 [0.496..0.572]: True 3D Exploded Internal Hardware Architecture!
-  [0.502, -0.32, 0.088,  0.62, -0.020, 0.062, 0.00,   0.018, 0.000, 0.000,   0.08,  0.52, -0.12,  0.0, 1.0, 0.0],
-  [0.566, -0.32, 0.088,  0.62, -0.020, 0.062, 0.00,   0.018, 0.000, 0.000,   0.08,  0.62, -0.12,  0.0, 1.0, 0.0],
+  // ACT 05 [0.496..0.572]: 1:1 Screenshot-3 Pure Studio 7-Column Horizontal Real CAD Explosion!
+  [0.504,  0.00, 0.062,  0.90,  0.00, 0.052,  0.00,   0.000, 0.000, 0.000,   0.05,  1.05,  0.00,  0.0, 1.0, 0.0],
+  [0.566,  0.00, 0.062,  0.90,  0.00, 0.052,  0.00,   0.000, 0.000, 0.000,   0.05,  1.08,  0.00,  0.0, 1.0, 0.0],
 
   // ACT 06 [0.585..0.680]: Skincare Formulation Atelier Podium + Conforming Drip & Golden 3/4 Mist
-  [0.586, -0.44, 0.090,  0.24,  0.00, 0.076,  0.00,   0.010, 0.014, 0.000,   0.02,  0.18,  0.00,  0.7, 0.0, 0.0],
-  [0.678, -0.44, 0.090,  0.24,  0.00, 0.076,  0.00,   0.010, 0.014, 0.000,   0.02,  0.18,  0.00,  0.7, 0.0, 0.0],
+  [0.586, -0.44, 0.090,  0.24,  0.00, 0.076,  0.00,   0.010, 0.014, 0.000,   0.02,  0.18,  0.00,  0.8, 0.0, 0.0],
+  [0.678, -0.44, 0.090,  0.24,  0.00, 0.076,  0.00,   0.010, 0.014, 0.000,   0.02,  0.18,  0.00,  0.8, 0.0, 0.0],
 
-  // ACT 07 [0.702..0.758]: Tactile 45° Macro Skincare Vanity Return (exact match to vanity_unified_act7_macro.jpg!)
-  [0.704, -0.10, 0.44,   0.36,  0.018, 0.010, 0.006,  0.018, 0.017, 0.006,  -1.18,  1.44, -0.35,  1.0, 0.0, 0.0],
-  [0.754, -0.10, 0.44,   0.36,  0.018, 0.010, 0.006,  0.018, 0.017, 0.006,  -1.18,  1.46, -0.35,  1.0, 0.0, 0.0],
+  // ACT 07 [0.702..0.758]: Tactile 45° Macro Skincare Vanity Return (Flush Grounded on Leather Tray!)
+  [0.704, -0.10, 0.44,   0.36,  0.018, 0.010, 0.006,  0.018, 0.0152, 0.006, -1.36,  1.44, -0.35,  1.0, 0.0, 0.0],
+  [0.754, -0.10, 0.44,   0.36,  0.018, 0.010, 0.006,  0.018, 0.0152, 0.006, -1.36,  1.46, -0.35,  1.0, 0.0, 0.0],
 
   // ACT 08 [0.780..0.862]: Three Bespoke Campaign Posters
   [0.785,  0.00, 0.0585, 0.56,  0.00, 0.0585, 0.00,   0.000, 0.000, 0.000,   0.08,  0.42, -0.24,  0.0, 1.0, 0.0],
@@ -1263,17 +1233,17 @@ function updateFeaturesChoreography(s, elapsed) {
     }
   }
 
-  const inClimate = fPos > 0.52;
+  const inClimate = fPos > 0.48;
   document.getElementById("spectral-slider-wrap")?.classList.toggle("visible", inClimate);
 
-  if (fPos > 0.25) {
-    // Automatically sweep full range from +45°C summer heat (1.0) down to -10°C winter cold (0.0) on scroll!
-    if (!state.userTouchedClimate && inClimate) {
-      const sweep = smoothStepRange(s, 0.444, 0.484);
-      state.climateTemp = THREE.MathUtils.lerp(1.00, 0.00, sweep);
-      if (spectralSlider) spectralSlider.value = String(Math.round(state.climateTemp * 100));
-      syncClimateReadouts(state.climateTemp);
-    }
+  if (!state.userTouchedClimate) {
+    // Stay smoothly at +45°C (1.0) during initial climate crossfade, then sweep smoothly to -10°C (0.0) — ZERO jump!
+    const sweep = smoothStepRange(s, 0.436, 0.482);
+    state.climateTemp = THREE.MathUtils.lerp(1.00, 0.00, sweep);
+    if (spectralSlider) spectralSlider.value = String(Math.round(state.climateTemp * 100));
+    syncClimateReadouts(state.climateTemp);
+  }
+  if (fPos > 0.15) {
     drawClimateStabilityCurve(state.climateTemp, elapsed);
   }
 }
@@ -1302,8 +1272,8 @@ function updateCyclesBackdropPlates(s, climateVis, tempNorm) {
     }
   }
 
-  // Act 4 Unified Vanity + Pixel-Registered Hot (+45°C) & Cold (-10°C) Crossfade!
-  const a4Base = smoothStepRange(s, 0.368, 0.382) * (1 - smoothStepRange(s, 0.484, 0.498));
+  // Act 4 Unified Vanity + Pixel-Registered Hot (+45°C) & Cold (-10°C) Smooth Crossfade!
+  const a4Base = smoothStepRange(s, 0.356, 0.374) * (1 - smoothStepRange(s, 0.484, 0.498));
   const a4Day = a4Base * (1 - climateVis);
   const a4Hot = a4Base * climateVis * tempNorm;
   const a4Cold = a4Base * climateVis * (1 - tempNorm);
@@ -1360,10 +1330,11 @@ function updateStageDom(s, elapsed) {
   let theme = "dark";
   if (activeKey === "hero" || activeKey === "vanityReturn") theme = "vanity";
   else if (activeKey === "ai") theme = "void";
+  else if (activeKey === "blueprint") theme = "cadwhite";
   else if (activeKey === "refill") theme = "refill";
   else if (activeKey === "posters" && s >= 0.774) theme = "pearl";
   document.body.dataset.theme = theme;
-  document.body.classList.toggle("in-rail-stage", activeKey === "features" || activeKey === "blueprint");
+  document.body.classList.toggle("in-rail-stage", activeKey === "features");
   document.body.classList.toggle("in-vanity-return", activeKey === "vanityReturn");
   document.body.classList.toggle("in-finale-stage", activeKey === "finale");
 
@@ -1420,8 +1391,8 @@ function updateStageDom(s, elapsed) {
   if (activeKey === "portable") {
     const zoomIn = smoothStepRange(s, 0.228, 0.264);
     const galEnter = smoothStepRange(s, 0.266, 0.282);
-    const portalExpand = smoothStepRange(s, 0.346, 0.376);
-    const portalFadeOut = 1 - smoothStepRange(s, 0.375, 0.382);
+    const portalExpand = smoothStepRange(s, 0.344, 0.372);
+    const portalFadeOut = 1 - smoothStepRange(s, 0.364, 0.384);
 
     if (zoomBackdrop && zoomWord) {
       const zAlpha = smoothStepRange(s, 0.226, 0.238) * (1 - smoothStepRange(s, 0.265, 0.278));
@@ -1440,6 +1411,7 @@ function updateStageDom(s, elapsed) {
     const zoomTrack = document.getElementById("filmstrip-zoom-track");
     const bridgeCard = document.getElementById("act3-last-bridge-card");
     const bridgeBanner = document.getElementById("bridge-card-banner");
+    const bridgeEmpty = document.getElementById("bridge-card-empty");
     const pCopy = document.getElementById("portable-copy");
     const pSub = document.getElementById("portable-settled-sub");
     const pPrompt = document.getElementById("portable-scroll-prompt");
@@ -1470,7 +1442,8 @@ function updateStageDom(s, elapsed) {
     if (pCopy) pCopy.style.opacity = `${1 - portalExpand}`;
     if (pPrompt) pPrompt.style.opacity = `${0.82 * (1 - portalExpand)}`;
     if (pSub) pSub.classList.toggle("visible", galEnter > 0.45 && portalExpand < 0.5);
-    if (bridgeBanner) bridgeBanner.style.opacity = `${1 - portalExpand * 1.4}`;
+    if (bridgeBanner) bridgeBanner.style.opacity = `${Math.max(0, 1 - portalExpand * 1.6)}`;
+    if (bridgeEmpty) bridgeEmpty.style.opacity = `${smoothStepRange(s, 0.354, 0.374)}`;
 
     // Synchronized Dual-Track Translation -> Final Card #8 Expands to 100vw x 100vh!
     if (galEnter > 0.02 && bgTrack && zoomTrack) {
@@ -1663,19 +1636,48 @@ function animate() {
 
   oled.update(dt, effectiveSpraying);
 
-  const isStandingOnTable = state.s >= 0.370 && state.s < 0.695;
-  skincareEnv.setShadowCatcherState(shadowVis, isStandingOnTable);
+  const isStandingOnTable = state.s >= 0.365 && state.s < 0.495;
+  const shadowMode = inRefillAct ? "floating" : (isStandingOnTable ? "standing" : "lying");
+  let effShadowAlpha = shadowVis;
+  if (inRefillAct) {
+    const refillU = THREE.MathUtils.clamp((state.s - 0.580) / 0.100, 0, 1);
+    const focusPod = smoothStepRange(refillU, 0.26, 0.38) * (1 - smoothStepRange(refillU, 0.77, 0.85));
+    effShadowAlpha = shadowVis * (1 - focusPod * 0.65);
+  }
 
-  const studioBright = Math.max(shadowVis, inRefillAct ? 0.90 : state.handBlend * 0.42);
-  hemiLight.intensity = THREE.MathUtils.lerp(0.36, 0.88, studioBright);
-  sunKeyLight.intensity = THREE.MathUtils.lerp(2.45, 2.25, studioBright);
-  rimGlowLight.intensity = THREE.MathUtils.lerp(2.10, 1.15, studioBright);
-  if (climateVis > 0.3) {
-    rimGlowLight.color.setHex(state.climateTemp > 0.5 ? 0xff7838 : 0x3ce8ff);
-  } else if (state.handBlend > 0.25) {
-    rimGlowLight.color.setHex(0xb494ff);
+  const inCadWhiteStage = explodeU > 0.05;
+  const studioBright = Math.max(shadowVis, inRefillAct ? 0.90 : (inCadWhiteStage ? 1.0 : state.handBlend * 0.45));
+  hemiLight.intensity = THREE.MathUtils.lerp(0.38, inCadWhiteStage ? 1.15 : 0.88, studioBright);
+  sunKeyLight.intensity = THREE.MathUtils.lerp(2.35, inCadWhiteStage ? 2.45 : 2.15, studioBright);
+  rimGlowLight.intensity = THREE.MathUtils.lerp(2.05, inCadWhiteStage ? 1.35 : 1.10, studioBright);
+
+  // Smooth continuous color temperature modulation — ZERO boolean/ternary color jumps!
+  const _daySun = _unproj; // temp vec not used here, use module colors:
+  const cNormR = 1.0, cNormG = 0.957, cNormB = 0.918; // 0xfff4ea
+  const cHotR  = 1.0, cHotG  = 0.840, cHotB  = 0.680; // warm summer sunlight
+  const cColdR = 0.82, cColdG = 0.93, cColdB = 1.000; // crisp winter daylight
+  const clmR = THREE.MathUtils.lerp(cColdR, cHotR, state.climateTemp);
+  const clmG = THREE.MathUtils.lerp(cColdG, cHotG, state.climateTemp);
+  const clmB = THREE.MathUtils.lerp(cColdB, cHotB, state.climateTemp);
+  sunKeyLight.color.setRGB(
+    THREE.MathUtils.lerp(cNormR, clmR, climateVis),
+    THREE.MathUtils.lerp(cNormG, clmG, climateVis),
+    THREE.MathUtils.lerp(cNormB, clmB, climateVis)
+  );
+  if (inCadWhiteStage) {
+    rimGlowLight.color.setHex(0xf2f6ff);
   } else {
-    rimGlowLight.color.setHex(0xffdde6);
+    const rBaseR = THREE.MathUtils.lerp(1.00, 0.72, state.handBlend);
+    const rBaseG = THREE.MathUtils.lerp(0.87, 0.60, state.handBlend);
+    const rBaseB = THREE.MathUtils.lerp(0.90, 1.00, state.handBlend);
+    const rClmR = THREE.MathUtils.lerp(0.65, 1.00, state.climateTemp);
+    const rClmG = THREE.MathUtils.lerp(0.90, 0.72, state.climateTemp);
+    const rClmB = THREE.MathUtils.lerp(1.00, 0.52, state.climateTemp);
+    rimGlowLight.color.setRGB(
+      THREE.MathUtils.lerp(rBaseR, rClmR, climateVis),
+      THREE.MathUtils.lerp(rBaseG, rClmG, climateVis),
+      THREE.MathUtils.lerp(rBaseB, rClmB, climateVis)
+    );
   }
 
   if (!state.freeOrbitLab) {
@@ -1688,7 +1690,7 @@ function animate() {
   }
 
   if (heroUnit) {
-    const inAct3Gallery = state.s >= 0.274 && state.s < 0.374;
+    const inAct3Gallery = state.s >= 0.274 && state.s < 0.364;
 
     if (state.useSpringPod) {
       const force = (state.targetPodMm - state.podMm) * 185;
@@ -1757,11 +1759,15 @@ function animate() {
       heroUnit.root.position.set(px + cxComp, py + floatY + cyComp, pz + czComp);
     }
 
-    if (shadowVis > 0.05 && skincareEnv.contactAoMesh) {
+    if (effShadowAlpha > 0.01) {
       heroUnit.spinGroup.updateWorldMatrix(true, false);
-      const anchorY = isStandingOnTable ? 0.003 : 0.058;
+      const anchorY = shadowMode === "standing" ? 0.003 : (shadowMode === "floating" ? 0.010 : 0.0585);
       _projVec.set(0, anchorY, 0).applyMatrix4(heroUnit.spinGroup.matrixWorld);
-      skincareEnv.contactAoMesh.position.set(_projVec.x, 0.0030, _projVec.z);
+      const ax = shadowMode === "floating" ? 0.010 : _projVec.x;
+      const az = shadowMode === "floating" ? 0.000 : _projVec.z;
+      skincareEnv.updateShadowStage(effShadowAlpha, shadowMode, ax, az, heroUnit.root.rotation.y);
+    } else {
+      skincareEnv.updateShadowStage(0, shadowMode, 0, 0, 0);
     }
 
     updateExplodedCallouts(explodeU);
