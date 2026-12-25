@@ -738,7 +738,7 @@ let touchLastT = 0;
 let inertiaVelS = 0;
 
 function getVirtualScrollSpanPx() {
-  return Math.max(5200, getShellBounds().height * 10.5);
+  return Math.max(7200, getShellBounds().height * 14.5);
 }
 
 window.addEventListener("scroll", () => {
@@ -807,7 +807,8 @@ mShell.addEventListener("touchmove", (e) => {
     const now = performance.now();
     const dtMs = Math.max(4, now - touchLastT);
     const stepPx = touchLastY - t.clientY;
-    const dS = stepPx / getVirtualScrollSpanPx();
+    const inRefillZone = state.targetS >= 0.572 && state.targetS <= 0.748;
+    const dS = (stepPx / getVirtualScrollSpanPx()) * (inRefillZone ? 0.58 : 1.0);
     state.targetS = THREE.MathUtils.clamp(state.targetS + dS, 0, 1);
     const instVelS = dS / (dtMs * 0.001);
     inertiaVelS = THREE.MathUtils.lerp(inertiaVelS, instVelS, 0.45);
@@ -978,7 +979,7 @@ document.querySelectorAll("[data-rf-jump]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const uGoal = parseFloat(btn.dataset.rfJump);
     state.refillAutoPlaying = false;
-    jumpToS(0.580 + uGoal * 0.100);
+    jumpToS(0.580 + uGoal * 0.158);
     sfx.playClick(920);
   });
 });
@@ -1065,7 +1066,7 @@ canvas.addEventListener("pointerdown", (e) => {
 canvas.addEventListener("pointerup", (e) => {
   if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8) return;
   if (!updatePointerFromEvent(e.clientX, e.clientY)) return;
-  if (state.s >= 0.770 && state.s < 0.870) return;
+  if (state.s >= 0.808 && state.s < 0.888) return;
 
   raycaster.setFromCamera(pointer, camera);
   const hits = raycaster.intersectObjects(clickableMeshes, false);
@@ -1104,10 +1105,10 @@ const MOBILE_TIMELINE_KEYS = [
   [0.000, 28.0,  0.000, 1.020, 0.125,  0.000, 0.010, 0.008,   0.0020, 0.0152, 0.010,  -1.36, 0.58, -0.28,  1.0, 0.0, 0.0],
   [0.055, 31.0,  0.000, 0.580, 0.240,  0.000, 0.032, 0.004,   0.0010, 0.0120, 0.005,  -0.68, 1.65, -0.32,  0.0, 0.5, 0.0],
 
-  // ACT 02 [0.092..0.212]: Solo Spotlight -> 360° Spin -> Exact (0, 0.044, 0.50) Pinhole-Locked 5-Finger Hand Composite at 38° Portrait FOV!
-  [0.096, 35.0,  0.000, 0.0585, 0.48,  0.000, 0.0585, 0.000,  0.0000, 0.0020, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
-  [0.148, 38.0,  0.000, 0.0440, 0.50,  0.000, 0.0440, 0.000, -0.0040, 0.0020, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
-  [0.204, 38.0,  0.000, 0.0440, 0.50,  0.000, 0.0440, 0.000, -0.0040, 0.0020, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
+  // ACT 02 [0.092..0.212]: Solo Spotlight -> 360° Spin -> Natural Telephoto 30.5° Portrait Hand Framing (Zero Wrist Stretch, 100% Pinhole Lock at cam=(0, 0.044, 0.50)!)
+  [0.096, 31.5,  0.000, 0.0585, 0.48,  0.000, 0.0620, 0.000,  0.0000, 0.0020, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
+  [0.148, 30.5,  0.000, 0.0440, 0.50,  0.005, 0.0760, 0.000, -0.0040, 0.0020, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
+  [0.204, 30.5,  0.000, 0.0440, 0.50,  0.005, 0.0760, 0.000, -0.0040, 0.0020, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
 
   // ACT 03 [0.226..0.376]: Compact Pocket-Scale Inside Reticle (Zero Text Occlusion!) -> Expands Full-Screen into Act 4 Vanity!
   [0.226, 34.0, -0.660, 0.0740, 0.22,  0.000, 0.0460, 0.000,  0.0000, 0.0120, 0.000,   0.18, 0.44, -0.36,  0.0, 1.0, 0.0],
@@ -1120,25 +1121,25 @@ const MOBILE_TIMELINE_KEYS = [
   [0.436, 32.0, -0.460, 0.1550, 0.79,  0.000, 0.0560, 0.000,  0.0000, 0.0030, 0.008,   0.01, 0.28,  0.00,  1.0, 0.0, 1.0],
   [0.484, 32.0, -0.460, 0.1550, 0.79,  0.000, 0.0560, 0.000,  0.0000, 0.0030, 0.008,   0.01, 0.28,  0.00,  1.0, 0.0, 1.0],
 
-  // ACT 05 [0.496..0.572]: Portrait Diagonal-Vertical 3D Isometric CAD Cascade (100% Inside Center Stage!)
-  [0.504, 38.0,  0.000, 0.0680, 0.92,  0.000, 0.0560, 0.000,  0.0000, 0.0080, 0.000,   0.15, 0.62,  0.00,  0.0, 1.0, 0.0],
-  [0.566, 38.0,  0.000, 0.0680, 0.92,  0.000, 0.0560, 0.000,  0.0000, 0.0080, 0.000,   0.15, 0.66,  0.00,  0.0, 1.0, 0.0],
+  // ACT 05 [0.496..0.572]: Pure Coaxial 7-Layer Vertical Isometric Stack (Rz(+90°) * R_desktop -> All 7 Layers 100% Unobstructed!)
+  [0.504, 36.0,  0.000, 0.0585, 0.91,  0.000, 0.0565, 0.000,  0.0060, -0.0040, 0.000,  -1.04783, 0.10023,  1.48389,  0.0, 1.0, 0.0],
+  [0.566, 36.0,  0.000, 0.0585, 0.91,  0.000, 0.0565, 0.000,  0.0060, -0.0040, 0.000,  -1.07500, 0.10500,  1.48389,  0.0, 1.0, 0.0],
 
-  // ACT 06 [0.585..0.680]: Skincare Formulation Atelier Podium + Top Pop + Conforming Drip + Golden 3/4 Mist
-  [0.586, 29.0, -0.440, 0.0900, 0.26,  0.000, 0.0720, 0.000,  0.0040, 0.0140, 0.000,   0.02, 0.18,  0.00,  0.8, 0.0, 0.0],
-  [0.678, 29.0, -0.440, 0.0900, 0.26,  0.000, 0.0720, 0.000,  0.0040, 0.0140, 0.000,   0.02, 0.18,  0.00,  0.8, 0.0, 0.0],
+  // ACT 06 [0.580..0.742]: Expanded Unhurried Skincare Formulation Atelier + Top Pop + Conforming Drip + Golden 3/4 Mist
+  [0.584, 29.0, -0.440, 0.0900, 0.26,  0.000, 0.0720, 0.000,  0.0040, 0.0140, 0.000,   0.02, 0.18,  0.00,  0.8, 0.0, 0.0],
+  [0.740, 29.0, -0.440, 0.0900, 0.26,  0.000, 0.0720, 0.000,  0.0040, 0.0140, 0.000,   0.02, 0.18,  0.00,  0.8, 0.0, 0.0],
 
-  // ACT 07 [0.702..0.758]: 45° Skincare Vanity Return (Matched 1:1 to Native 9:19.5 Portrait Render!)
-  [0.704, 28.0, -0.140, 0.6400, 0.54,  0.000, 0.0120, 0.008,  0.0020, 0.0152, 0.010,  -1.36, 0.62, -0.28,  1.0, 0.0, 0.0],
-  [0.754, 28.0, -0.140, 0.6400, 0.54,  0.000, 0.0120, 0.008,  0.0020, 0.0152, 0.010,  -1.36, 0.65, -0.28,  1.0, 0.0, 0.0],
+  // ACT 07 [0.752..0.804]: 45° Skincare Vanity Return (Matched 1:1 to Native 9:19.5 Portrait Render!)
+  [0.758, 28.0, -0.140, 0.6400, 0.54,  0.000, 0.0120, 0.008,  0.0020, 0.0152, 0.010,  -1.36, 0.62, -0.28,  1.0, 0.0, 0.0],
+  [0.800, 28.0, -0.140, 0.6400, 0.54,  0.000, 0.0120, 0.008,  0.0020, 0.0152, 0.010,  -1.36, 0.65, -0.28,  1.0, 0.0, 0.0],
 
-  // ACT 08 [0.780..0.862]: Three Bespoke Campaign Posters
-  [0.785, 34.0,  0.000, 0.0585, 0.58,  0.000, 0.0585, 0.000,  0.0000, 0.0000, 0.000,   0.08, 0.42, -0.24,  0.0, 1.0, 0.0],
+  // ACT 08 [0.816..0.884]: Three Bespoke Campaign Posters
+  [0.822, 34.0,  0.000, 0.0585, 0.58,  0.000, 0.0585, 0.000,  0.0000, 0.0000, 0.000,   0.08, 0.42, -0.24,  0.0, 1.0, 0.0],
 
-  // ACT 09 [0.875..1.000]: Pinned 3D Interactive Lab -> Rises Cleanly as Reviews, Editions & Spec Bento Scroll Up!
-  [0.880, 35.0,  0.000, 0.0585, 0.56,  0.000, 0.0480, 0.000,  0.0000, 0.0120, 0.000,   0.14, 0.46, -0.32,  0.0, 1.0, 0.0],
-  [0.935, 35.0,  0.000, 0.0585, 0.56,  0.000, 0.0480, 0.000,  0.0000, 0.0160, 0.000,   0.14, 1.18, -0.28,  0.0, 1.0, 0.0],
-  [0.962, 35.0,  0.000, 0.0585, 0.56,  0.000, 0.0480, 0.000,  0.0000, 0.3400, 0.000,   0.14, 1.32, -0.26,  0.0, 1.0, 0.0],
+  // ACT 09 [0.890..1.000]: Pinned 3D Interactive Lab -> Rises Cleanly as Reviews, Editions & Spec Bento Scroll Up!
+  [0.896, 35.0,  0.000, 0.0585, 0.56,  0.000, 0.0480, 0.000,  0.0000, 0.0120, 0.000,   0.14, 0.46, -0.32,  0.0, 1.0, 0.0],
+  [0.950, 35.0,  0.000, 0.0585, 0.56,  0.000, 0.0480, 0.000,  0.0000, 0.0160, 0.000,   0.14, 1.18, -0.28,  0.0, 1.0, 0.0],
+  [0.972, 35.0,  0.000, 0.0585, 0.56,  0.000, 0.0480, 0.000,  0.0000, 0.3400, 0.000,   0.14, 1.32, -0.26,  0.0, 1.0, 0.0],
   [1.000, 35.0,  0.000, 0.0585, 0.56,  0.000, 0.0480, 0.000,  0.0000, 0.3800, 0.000,   0.14, 1.38, -0.26,  0.0, 1.0, 0.0],
 ];
 
@@ -1199,13 +1200,13 @@ function updateCyclesBackdropPlates(s, climateVis, tempNorm) {
     if (a4Cold > 0.005) ENV_PLATES.act4Cold.style.transform = `translate3d(${px}px, ${py}px, 0) scale(1.02)`;
   }
 
-  const a6 = smoothStepRange(s, 0.572, 0.588) * (1 - smoothStepRange(s, 0.680, 0.696));
+  const a6 = smoothStepRange(s, 0.572, 0.586) * (1 - smoothStepRange(s, 0.740, 0.754));
   if (ENV_PLATES.act6) {
     ENV_PLATES.act6.style.opacity = `${a6}`;
     if (a6 > 0.005) ENV_PLATES.act6.style.transform = `translate3d(${px}px, ${py}px, 0) scale(1.02)`;
   }
 
-  const a7 = smoothStepRange(s, 0.692, 0.708) * (1 - smoothStepRange(s, 0.756, 0.774));
+  const a7 = smoothStepRange(s, 0.748, 0.760) * (1 - smoothStepRange(s, 0.800, 0.814));
   if (ENV_PLATES.act7) {
     ENV_PLATES.act7.style.opacity = `${a7}`;
     if (a7 > 0.005) ENV_PLATES.act7.style.transform = `translate3d(${px}px, ${py}px, 0) scale(1.02)`;
@@ -1272,9 +1273,9 @@ function updateStageDom(s, elapsed) {
     s < 0.380 ? "portable" :
     s < 0.495 ? "features" :
     s < 0.575 ? "blueprint" :
-    s < 0.692 ? "refill" :
-    s < 0.766 ? "vanityReturn" :
-    s < 0.870 ? "posters" : "finale";
+    s < 0.748 ? "refill" :
+    s < 0.808 ? "vanityReturn" :
+    s < 0.888 ? "posters" : "finale";
 
   for (const [k, el] of Object.entries(STAGES)) {
     el?.classList.toggle("is-active", k === activeKey);
@@ -1294,7 +1295,7 @@ function updateStageDom(s, elapsed) {
   else if (activeKey === "ai") theme = "void";
   else if (activeKey === "blueprint") theme = "cadwhite";
   else if (activeKey === "refill") theme = "refill";
-  else if (activeKey === "posters" && s >= 0.774) theme = "pearl";
+  else if (activeKey === "posters" && s >= 0.812) theme = "pearl";
   document.body.dataset.theme = theme;
   document.body.classList.toggle("in-finale-stage", activeKey === "finale");
 
@@ -1401,7 +1402,7 @@ function updateStageDom(s, elapsed) {
   // Act 8 Scroll-Synced Poster Progression (unless user manually swiped)
   if (activeKey === "posters") {
     if (!state.userSwipedPosters && postersCarousel) {
-      const pU = smoothStepRange(s, 0.785, 0.855);
+      const pU = smoothStepRange(s, 0.818, 0.878);
       const targetIdx = pU < 0.34 ? 0 : pU < 0.68 ? 1 : 2;
       const curCard = postersCarousel.children[targetIdx];
       if (curCard) {
@@ -1421,12 +1422,12 @@ function updateStageDom(s, elapsed) {
     const pinCtrl = document.getElementById("finale-pinned-controls");
     const sb = getShellBounds();
     if (flow) {
-      const sheetU = smoothStepRange(s, 0.892, 0.998);
+      const sheetU = smoothStepRange(s, 0.906, 0.998);
       const maxSheet = Math.max(0, flow.scrollHeight - sb.height);
       flow.style.transform = `translateY(${-sheetU * maxSheet}px)`;
     }
     if (pinCtrl) {
-      pinCtrl.classList.toggle("is-hidden", s > 0.946);
+      pinCtrl.classList.toggle("is-hidden", s > 0.954);
     }
   }
 }
@@ -1459,7 +1460,8 @@ function animate() {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     state.targetS = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
   }
-  state.s = THREE.MathUtils.lerp(state.s, state.targetS, Math.min(1, dt * 8.5));
+  const sDamp = (state.s >= 0.570 && state.s <= 0.750) ? 4.4 : 8.5;
+  state.s = THREE.MathUtils.lerp(state.s, state.targetS, Math.min(1, dt * sDamp));
 
   updateStageDom(state.s, elapsed);
 
@@ -1485,20 +1487,27 @@ function animate() {
     cz = THREE.MathUtils.lerp(cz, 0.72, explodeU);
   }
 
-  // Act 6 Refill Choreography (Calibrated for Portrait Center Window!)
-  const inRefillAct = state.s >= 0.575 && state.s < 0.688;
+  // Act 6 Refill Choreography (Unhurried, Damped Pacing for Portrait Center Window!)
+  const inRefillAct = state.s >= 0.575 && state.s < 0.748;
   let refillOverrideSpray = false;
 
   if (inRefillAct && refillRig) {
-    let refillU = THREE.MathUtils.clamp((state.s - 0.580) / 0.100, 0, 1);
+    const targetRefillU = THREE.MathUtils.clamp((state.s - 0.580) / 0.158, 0, 1);
     if (state.refillAutoPlaying) {
-      state.refillManualU = (state.refillManualU ?? 0) + dt / 7.8;
+      state.refillManualU = (state.refillManualU ?? 0) + dt / 14.5;
       if (state.refillManualU >= 1.0) {
         state.refillManualU = 1.0;
         state.refillAutoPlaying = false;
       }
-      refillU = state.refillManualU;
+      state.smoothRefillU = state.refillManualU;
+    } else {
+      state.smoothRefillU = THREE.MathUtils.lerp(
+        state.smoothRefillU ?? targetRefillU,
+        targetRefillU,
+        Math.min(1, dt * 2.8)
+      );
     }
+    const refillU = state.smoothRefillU;
 
     const rInfo = refillRig.update(refillU, elapsed);
     refillOverrideSpray = rInfo.shouldSpray;
@@ -1510,8 +1519,8 @@ function animate() {
     const capEl = document.getElementById("refill-live-caption");
     if (capEl) capEl.textContent = REFILL_STEP_CAPTIONS[rInfo.activeStep];
 
-    const toRear = smoothStepRange(refillU, 0.12, 0.27);
-    const backToGolden3Q = smoothStepRange(refillU, 0.79, 0.89);
+    const toRear = smoothStepRange(refillU, 0.10, 0.22);
+    const backToGolden3Q = smoothStepRange(refillU, 0.80, 0.90);
     const rearWeight = toRear * (1 - backToGolden3Q);
 
     const frontOrGoldenRy = THREE.MathUtils.lerp(0.16, 0.18, backToGolden3Q);
@@ -1519,7 +1528,7 @@ function animate() {
     rx = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.02, -0.14, backToGolden3Q), 0.06, rearWeight);
     rz = THREE.MathUtils.lerp(0.0, -0.34, backToGolden3Q * (1 - rearWeight));
 
-    const focusPod = smoothStepRange(refillU, 0.26, 0.38) * (1 - smoothStepRange(refillU, 0.77, 0.85));
+    const focusPod = smoothStepRange(refillU, 0.21, 0.34) * (1 - smoothStepRange(refillU, 0.78, 0.86));
     fov = THREE.MathUtils.lerp(31.0, 32.0, focusPod);
     cy = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.090, 0.082, backToGolden3Q), 0.128, focusPod);
     ty = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.068, 0.056, backToGolden3Q), 0.114, focusPod);
@@ -1544,6 +1553,7 @@ function animate() {
     }
     state.refillAutoPlaying = false;
     state.refillManualU = null;
+    state.smoothRefillU = null;
   }
 
   const climateAutoSpray = climateVis > 0.45;
@@ -1557,8 +1567,8 @@ function animate() {
   sunKeyLight.castShadow = (shadowMode === "lying" && shadowVis > 0.02);
   let effShadowAlpha = shadowVis;
   if (inRefillAct) {
-    const refillU = THREE.MathUtils.clamp((state.s - 0.580) / 0.100, 0, 1);
-    const focusPod = smoothStepRange(refillU, 0.26, 0.38) * (1 - smoothStepRange(refillU, 0.77, 0.85));
+    const refillU = state.smoothRefillU ?? THREE.MathUtils.clamp((state.s - 0.580) / 0.158, 0, 1);
+    const focusPod = smoothStepRange(refillU, 0.21, 0.34) * (1 - smoothStepRange(refillU, 0.78, 0.86));
     effShadowAlpha = shadowVis * (1 - focusPod * 0.65);
   }
 
@@ -1695,7 +1705,7 @@ function animate() {
     heroUnit.spinGroup.rotation.y = act2SpinAngle;
     const floatY = (shadowVis < 0.3 && !inRefillAct && state.handBlend < 0.05) ? Math.sin(elapsed * 1.6) * 0.0020 : 0;
 
-    if (state.sku === "duo" && state.s > 0.87) {
+    if (state.sku === "duo" && state.s > 0.888) {
       heroUnit.root.visible = true;
       heroUnit.root.scale.setScalar(1);
       heroUnit.root.position.set(-0.028, py + floatY, -0.020);

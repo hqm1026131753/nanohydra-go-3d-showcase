@@ -94,7 +94,7 @@ body::-webkit-scrollbar {
 
 #virtual-scroll-spacer {
   width: 1px;
-  height: 1550vh;
+  height: 2150vh;
   pointer-events: none;
 }
 

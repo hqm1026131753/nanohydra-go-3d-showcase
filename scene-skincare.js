@@ -383,19 +383,13 @@ export class ExplodedHardwareRig {
 
     // Outer shell parts from nanohydra_go.glb that participate in Fig-3 horizontal explosion:
     // Note: Side_Panel_B, Pod_Group, Bottom_Plate, and Internal_Core hide when exploded so their high-detail real CAD counterparts show!
-    const SHELL_OFFSETS = mobileLite
-      ? {
-          Nozzle_Steel:      { delta: new THREE.Vector3(-0.048,  0.014,  0.000), mod: 3 },
-          Nozzle_Cone_Bezel: { delta: new THREE.Vector3(-0.036,  0.010,  0.000), mod: 3 },
-          Mode_Button_O:     { delta: new THREE.Vector3(-0.040,  0.000,  0.000), mod: 3 },
-          Side_Panel_A:      { delta: new THREE.Vector3(-0.004, -0.114,  0.104), mod: 0 },
-        }
-      : {
-          Nozzle_Steel:      { delta: new THREE.Vector3(-0.042,  0.010,  0.000), mod: 3 },
-          Nozzle_Cone_Bezel: { delta: new THREE.Vector3(-0.032,  0.008,  0.000), mod: 3 },
-          Mode_Button_O:     { delta: new THREE.Vector3(-0.036,  0.000,  0.000), mod: 3 },
-          Side_Panel_A:      { delta: new THREE.Vector3( 0.000,  0.002,  0.168), mod: 0 },
-        };
+    // 100% True Coaxial Mechanical CAD Offsets (Zero artificial cross-axis drift -> zero part collision!)
+    const SHELL_OFFSETS = {
+      Nozzle_Steel:      { delta: new THREE.Vector3(-0.042,  0.010,  0.000), mod: 3 },
+      Nozzle_Cone_Bezel: { delta: new THREE.Vector3(-0.032,  0.008,  0.000), mod: 3 },
+      Mode_Button_O:     { delta: new THREE.Vector3(-0.036,  0.000,  0.000), mod: 3 },
+      Side_Panel_A:      { delta: new THREE.Vector3( 0.000,  0.002,  0.168), mod: 0 },
+    };
 
     const HIDE_NAMES = new Set(["Internal_Core", "Side_Panel_B", "Pod_Group", "Bottom_Plate"]);
 
@@ -502,48 +496,26 @@ export class ExplodedHardwareRig {
       metalness: 0.02,
     });
 
-    const CAD_OFFSETS = this.mobileLite
-      ? {
-          // Portrait 9:19.5 Diagonal-Vertical 3D Isometric Cascade (All 7 Layers Cleanly Separated & Inside Center Stage!)
-          CAD_Cover_Left:            { delta: new THREE.Vector3( 0.006,  0.116, -0.106), rotX: 0.00, mod: 0, useSatin: true },
-          CAD_Bracket_Clear_L:       { delta: new THREE.Vector3( 0.004,  0.078, -0.070), rotX: 0.00, mod: 2, mat: clearPcMat },
-          CAD_Motor_L_Steel:         { delta: new THREE.Vector3( 0.006,  0.040, -0.038), rotX: 0.00, mod: 1, mat: brushedSteelMat },
-          CAD_Motor_L_Rotor:         { delta: new THREE.Vector3( 0.006,  0.040, -0.038), rotX: 0.00, mod: 1, mat: rotorIronMat },
-          CAD_Motor_L_Copper:        { delta: new THREE.Vector3( 0.006,  0.040, -0.038), rotX: 0.00, mod: 1, mat: copperCoilMat },
+    const CAD_OFFSETS = {
+      CAD_Cover_Left:            { delta: new THREE.Vector3( 0.000, -0.004, -0.184), rotX: 0.00, mod: 0, useSatin: true },
+      CAD_Bracket_Clear_L:       { delta: new THREE.Vector3( 0.000, -0.002, -0.125), rotX: 0.00, mod: 2, mat: clearPcMat },
+      CAD_Motor_L_Steel:         { delta: new THREE.Vector3( 0.004,  0.004, -0.068), rotX: 0.00, mod: 1, mat: brushedSteelMat },
+      CAD_Motor_L_Rotor:         { delta: new THREE.Vector3( 0.004,  0.004, -0.068), rotX: 0.00, mod: 1, mat: rotorIronMat },
+      CAD_Motor_L_Copper:        { delta: new THREE.Vector3( 0.004,  0.004, -0.068), rotX: 0.00, mod: 1, mat: copperCoilMat },
 
-          CAD_Center_Upper_Block:    { delta: new THREE.Vector3( 0.000,  0.000,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
-          CAD_Center_Clear_Manifold: { delta: new THREE.Vector3( 0.000,  0.000,  0.000), rotX: 0.00, mod: 2, mat: clearPcMat },
-          CAD_Nozzle_Stem:           { delta: new THREE.Vector3(-0.022,  0.006,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
-          CAD_Button_Spacer:         { delta: new THREE.Vector3(-0.020,  0.000,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
-          CAD_Clear_Pod:             { delta: new THREE.Vector3( 0.004,  0.044,  0.000), rotX: 0.00, mod: 2, mat: clearPcMat },
-          CAD_Bottom_Snap_Plate:     { delta: new THREE.Vector3( 0.000, -0.024,  0.000), rotX: 0.22, mod: 0, useSatin: true },
-          CAD_Electrode_Tab:         { delta: new THREE.Vector3( 0.008, -0.004,  0.020), rotX: 0.00, mod: 1, mat: whiteTabMat },
+      CAD_Center_Upper_Block:    { delta: new THREE.Vector3( 0.000,  0.000,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
+      CAD_Center_Clear_Manifold: { delta: new THREE.Vector3( 0.000,  0.000,  0.000), rotX: 0.00, mod: 2, mat: clearPcMat },
+      CAD_Nozzle_Stem:           { delta: new THREE.Vector3(-0.020,  0.004,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
+      CAD_Button_Spacer:         { delta: new THREE.Vector3(-0.019,  0.000,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
+      CAD_Clear_Pod:             { delta: new THREE.Vector3( 0.004,  0.042,  0.000), rotX: 0.00, mod: 2, mat: clearPcMat },
+      CAD_Bottom_Snap_Plate:     { delta: new THREE.Vector3( 0.000, -0.022,  0.000), rotX: 0.22, mod: 0, useSatin: true },
+      CAD_Electrode_Tab:         { delta: new THREE.Vector3( 0.008, -0.004,  0.029), rotX: 0.00, mod: 1, mat: whiteTabMat },
 
-          CAD_Motor_R_Steel:         { delta: new THREE.Vector3(-0.008, -0.038,  0.038), rotX: 0.00, mod: 1, mat: brushedSteelMat },
-          CAD_Motor_R_Rotor:         { delta: new THREE.Vector3(-0.008, -0.038,  0.038), rotX: 0.00, mod: 1, mat: rotorIronMat },
-          CAD_Motor_R_Copper:        { delta: new THREE.Vector3(-0.008, -0.038,  0.038), rotX: 0.00, mod: 1, mat: copperCoilMat },
-          CAD_Bracket_Clear_R:       { delta: new THREE.Vector3(-0.002, -0.076,  0.070), rotX: 0.00, mod: 2, mat: clearPcMat },
-        }
-      : {
-          CAD_Cover_Left:            { delta: new THREE.Vector3( 0.000, -0.004, -0.184), rotX: 0.00, mod: 0, useSatin: true },
-          CAD_Bracket_Clear_L:       { delta: new THREE.Vector3( 0.000, -0.002, -0.125), rotX: 0.00, mod: 2, mat: clearPcMat },
-          CAD_Motor_L_Steel:         { delta: new THREE.Vector3( 0.004,  0.004, -0.068), rotX: 0.00, mod: 1, mat: brushedSteelMat },
-          CAD_Motor_L_Rotor:         { delta: new THREE.Vector3( 0.004,  0.004, -0.068), rotX: 0.00, mod: 1, mat: rotorIronMat },
-          CAD_Motor_L_Copper:        { delta: new THREE.Vector3( 0.004,  0.004, -0.068), rotX: 0.00, mod: 1, mat: copperCoilMat },
-
-          CAD_Center_Upper_Block:    { delta: new THREE.Vector3( 0.000,  0.000,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
-          CAD_Center_Clear_Manifold: { delta: new THREE.Vector3( 0.000,  0.000,  0.000), rotX: 0.00, mod: 2, mat: clearPcMat },
-          CAD_Nozzle_Stem:           { delta: new THREE.Vector3(-0.020,  0.004,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
-          CAD_Button_Spacer:         { delta: new THREE.Vector3(-0.019,  0.000,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
-          CAD_Clear_Pod:             { delta: new THREE.Vector3( 0.004,  0.042,  0.000), rotX: 0.00, mod: 2, mat: clearPcMat },
-          CAD_Bottom_Snap_Plate:     { delta: new THREE.Vector3( 0.000, -0.022,  0.000), rotX: 0.22, mod: 0, useSatin: true },
-          CAD_Electrode_Tab:         { delta: new THREE.Vector3( 0.008, -0.004,  0.029), rotX: 0.00, mod: 1, mat: whiteTabMat },
-
-          CAD_Motor_R_Steel:         { delta: new THREE.Vector3(-0.010,  0.008,  0.065), rotX: 0.00, mod: 1, mat: brushedSteelMat },
-          CAD_Motor_R_Rotor:         { delta: new THREE.Vector3(-0.010,  0.008,  0.065), rotX: 0.00, mod: 1, mat: rotorIronMat },
-          CAD_Motor_R_Copper:        { delta: new THREE.Vector3(-0.010,  0.008,  0.065), rotX: 0.00, mod: 1, mat: copperCoilMat },
-          CAD_Bracket_Clear_R:       { delta: new THREE.Vector3( 0.000,  0.002,  0.118), rotX: 0.00, mod: 2, mat: clearPcMat },
-        };
+      CAD_Motor_R_Steel:         { delta: new THREE.Vector3(-0.010,  0.008,  0.065), rotX: 0.00, mod: 1, mat: brushedSteelMat },
+      CAD_Motor_R_Rotor:         { delta: new THREE.Vector3(-0.010,  0.008,  0.065), rotX: 0.00, mod: 1, mat: rotorIronMat },
+      CAD_Motor_R_Copper:        { delta: new THREE.Vector3(-0.010,  0.008,  0.065), rotX: 0.00, mod: 1, mat: copperCoilMat },
+      CAD_Bracket_Clear_R:       { delta: new THREE.Vector3( 0.000,  0.002,  0.118), rotX: 0.00, mod: 2, mat: clearPcMat },
+    };
 
     const loadPromise = this.mobileLite
       ? new Promise((resolve, reject) => {
@@ -891,23 +863,24 @@ export class RefillSequenceRig {
       return t * t * (3 - 2 * t);
     };
 
+    // Unhurried, Deliberate 5-Beat Refill Pacing (Expanded 38% Solvent Infusion Window & Slow 2.6s Droplet Cadence!)
     const activeStep =
-      u < 0.14 ? 0 :
-      u < 0.28 ? 1 :
-      u < 0.45 ? 2 :
-      u < 0.73 ? 3 :
-      u < 0.85 ? 4 : 5;
+      u < 0.11 ? 0 :
+      u < 0.23 ? 1 :
+      u < 0.37 ? 2 :
+      u < 0.77 ? 3 :
+      u < 0.86 ? 4 : 5;
 
-    const pressUp = smooth(u, 0.27, 0.305);
-    const pressDn = 1 - smooth(u, 0.305, 0.35);
+    const pressUp = smooth(u, 0.22, 0.255);
+    const pressDn = 1 - smooth(u, 0.255, 0.30);
     const topKeyPress = pressUp * pressDn;
 
-    const ejectOut = smooth(u, 0.295, 0.365);
-    const lockBack = smooth(u, 0.775, 0.845);
+    const ejectOut = smooth(u, 0.245, 0.315);
+    const lockBack = smooth(u, 0.790, 0.855);
     const outFactor = ejectOut * (1 - lockBack);
 
-    const flipOpen = smooth(u, 0.355, 0.435) * (1 - smooth(u, 0.725, 0.785));
-    const uncap = smooth(u, 0.405, 0.465) * (1 - smooth(u, 0.700, 0.745));
+    const flipOpen = smooth(u, 0.305, 0.380) * (1 - smooth(u, 0.750, 0.805));
+    const uncap = smooth(u, 0.345, 0.405) * (1 - smooth(u, 0.730, 0.775));
 
     const useOpenRig = this.loaded && outFactor > 0.32;
     this.root.visible = useOpenRig;
@@ -923,7 +896,7 @@ export class RefillSequenceRig {
       this.capHolder.position.set(uncap * 0.014, capArcLift - uncap * 0.004, uncap * 0.044);
       this.capHolder.rotation.set(uncap * 0.62, uncap * 0.45, -uncap * 0.28);
 
-      const pipVis = smooth(u, 0.445, 0.485) * (1 - smooth(u, 0.690, 0.725));
+      const pipVis = smooth(u, 0.375, 0.425) * (1 - smooth(u, 0.720, 0.758));
       this.pipettePivot.visible = pipVis > 0.02;
 
       const neckWorldX = px;
@@ -935,16 +908,16 @@ export class RefillSequenceRig {
       );
       this.pipettePivot.rotation.set(0.08, 0, -0.10);
 
-      const dripW = clamp01((u - 0.485) / 0.200);
-      const liveCycle = (u >= 0.48 && u <= 0.695) ? ((elapsed * 0.90) % 1.0) : -1;
-      const fillRatio = 0.36 + 0.62 * dripW;
+      const dripW = clamp01((u - 0.415) / 0.310);
+      const liveCycle = (u >= 0.40 && u <= 0.745) ? ((elapsed * 0.38) % 1.0) : -1;
+      const fillRatio = 0.34 + 0.64 * dripW;
       this.pipetteSerumMesh.scale.set(1, 1.0 - 0.45 * dripW, 1);
 
       let maxRipple = 0;
       for (let i = 0; i < 3; i++) {
         const dm = this.drops[i];
-        let localT = clamp01((dripW - i * 0.30) / 0.34);
-        if (liveCycle >= 0 && i === 0 && (dripW < 0.05 || dripW > 0.95)) localT = liveCycle;
+        let localT = clamp01((dripW - i * 0.31) / 0.36);
+        if (liveCycle >= 0 && i === 0 && (dripW < 0.06 || dripW > 0.94)) localT = liveCycle;
         if (localT <= 0.01 || localT >= 0.99 || pipVis < 0.5) {
           dm.visible = false;
           continue;
@@ -952,23 +925,24 @@ export class RefillSequenceRig {
         dm.visible = true;
         const tipY = this.pipettePivot.position.y - 0.001;
         const targetY = py + 0.002;
-        if (localT < 0.28) {
-          const grow = localT / 0.28;
-          dm.position.set(this.pipettePivot.position.x, tipY, 0);
-          dm.scale.setScalar(0.35 + 0.65 * grow);
+        if (localT < 0.38) {
+          const grow = localT / 0.38;
+          const easeGrow = grow * grow * (3 - 2 * grow);
+          dm.position.set(this.pipettePivot.position.x, tipY - easeGrow * 0.0008, 0);
+          dm.scale.setScalar(0.30 + 0.70 * easeGrow);
           if (this.bulbMesh) {
-            const pinch = 1 - 0.12 * Math.sin(grow * Math.PI);
+            const pinch = 1 - 0.12 * Math.sin(easeGrow * Math.PI);
             this.bulbMesh.scale.set(pinch, 1, pinch);
           }
         } else {
-          const fall = (localT - 0.28) / 0.72;
+          const fall = (localT - 0.38) / 0.62;
           const accel = fall * fall;
           dm.position.set(
             THREE.MathUtils.lerp(this.pipettePivot.position.x, neckWorldX, fall),
-            THREE.MathUtils.lerp(tipY, targetY, accel),
+            THREE.MathUtils.lerp(tipY - 0.0008, targetY, accel),
             0
           );
-          dm.scale.set(0.92, 1.18, 0.92);
+          dm.scale.set(0.92, 1.16, 0.92);
           if (fall > 0.72) maxRipple = Math.max(maxRipple, (fall - 0.72) / 0.28);
         }
       }

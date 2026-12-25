@@ -917,7 +917,7 @@ document.querySelectorAll("[data-rf-jump]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const uGoal = parseFloat(btn.dataset.rfJump);
     state.refillAutoPlaying = false;
-    jumpToS(0.580 + uGoal * 0.100);
+    jumpToS(0.580 + uGoal * 0.158);
     sfx.playClick(920);
   });
 });
@@ -956,7 +956,7 @@ function rebuildCmfCards() {
 
 const _projVec = new THREE.Vector3();
 function updateCmfLines() {
-  const show = state.showCmf && state.s >= 0.868 && state.s <= 0.925 && state.sku !== "duo";
+  const show = state.showCmf && state.s >= 0.885 && state.s <= 0.940 && state.sku !== "duo";
   cmfOverlay.classList.toggle("visible", show);
   document.body.classList.toggle("cmf-open", show);
   if (!show || !heroUnit) return;
@@ -991,6 +991,7 @@ window.addEventListener("wheel", () => {
   if (state.refillAutoPlaying) {
     state.refillAutoPlaying = false;
     state.refillManualU = null;
+    state.smoothRefillU = null;
   }
 }, { passive: true });
 
@@ -1000,7 +1001,7 @@ document.querySelectorAll("[data-jump-s]").forEach((el) => {
     jumpToS(parseFloat(el.dataset.jumpS));
   });
 });
-document.getElementById("right-model-tab")?.addEventListener("click", () => jumpToS(0.958));
+document.getElementById("right-model-tab")?.addEventListener("click", () => jumpToS(0.964));
 
 document.querySelectorAll("[data-sku-btn]").forEach((b) => b.addEventListener("click", () => applySkuMode(b.dataset.skuBtn)));
 document.querySelectorAll("[data-ui-mode]").forEach((b) => b.addEventListener("click", () => selectUiMode(b.dataset.uiMode)));
@@ -1057,7 +1058,7 @@ window.addEventListener("pointermove", (e) => {
   state.mouseY = (e.clientY / window.innerHeight) * 2 - 1;
   pointer.set(state.mouseX, -state.mouseY);
 
-  if (e.target === canvas && clickableMeshes.length && (state.s < 0.765 || state.s > 0.870)) {
+  if (e.target === canvas && clickableMeshes.length && (state.s < 0.808 || state.s > 0.888)) {
     raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObjects(clickableMeshes, false);
     hoveredAction = hits.length ? hits[0].object.userData.action : null;
@@ -1138,21 +1139,21 @@ const TIMELINE_KEYS = [
   [0.504,  0.00, 0.068,  0.56,  0.00, 0.062,  0.00,  -0.006, 0.000, 0.000,   0.05,  1.05,  0.00,  0.0, 1.0, 0.0],
   [0.566,  0.00, 0.068,  0.56,  0.00, 0.062,  0.00,  -0.006, 0.000, 0.000,   0.05,  1.08,  0.00,  0.0, 1.0, 0.0],
 
-  // ACT 06 [0.585..0.680]: Skincare Formulation Atelier Podium + Conforming Drip & Golden 3/4 Mist
-  [0.586, -0.44, 0.090,  0.24,  0.00, 0.076,  0.00,   0.010, 0.014, 0.000,   0.02,  0.18,  0.00,  0.8, 0.0, 0.0],
-  [0.678, -0.44, 0.090,  0.24,  0.00, 0.076,  0.00,   0.010, 0.014, 0.000,   0.02,  0.18,  0.00,  0.8, 0.0, 0.0],
+  // ACT 06 [0.580..0.742]: Expanded Unhurried Skincare Formulation Atelier Podium + Conforming Drip & Golden 3/4 Mist
+  [0.584, -0.44, 0.090,  0.24,  0.00, 0.076,  0.00,   0.010, 0.014, 0.000,   0.02,  0.18,  0.00,  0.8, 0.0, 0.0],
+  [0.740, -0.44, 0.090,  0.24,  0.00, 0.076,  0.00,   0.010, 0.014, 0.000,   0.02,  0.18,  0.00,  0.8, 0.0, 0.0],
 
-  // ACT 07 [0.702..0.758]: Tactile 45° Macro Skincare Vanity Return (Flush Grounded on Leather Tray!)
-  [0.704, -0.10, 0.44,   0.36,  0.018, 0.010, 0.006,  0.018, 0.0152, 0.006, -1.36,  1.44, -0.35,  1.0, 0.0, 0.0],
-  [0.754, -0.10, 0.44,   0.36,  0.018, 0.010, 0.006,  0.018, 0.0152, 0.006, -1.36,  1.46, -0.35,  1.0, 0.0, 0.0],
+  // ACT 07 [0.752..0.804]: Tactile 45° Macro Skincare Vanity Return (Flush Grounded on Leather Tray!)
+  [0.758, -0.10, 0.44,   0.36,  0.018, 0.010, 0.006,  0.018, 0.0152, 0.006, -1.36,  1.44, -0.35,  1.0, 0.0, 0.0],
+  [0.800, -0.10, 0.44,   0.36,  0.018, 0.010, 0.006,  0.018, 0.0152, 0.006, -1.36,  1.46, -0.35,  1.0, 0.0, 0.0],
 
-  // ACT 08 [0.780..0.862]: Three Bespoke Campaign Posters
-  [0.785,  0.00, 0.0585, 0.56,  0.00, 0.0585, 0.00,   0.000, 0.000, 0.000,   0.08,  0.42, -0.24,  0.0, 1.0, 0.0],
+  // ACT 08 [0.816..0.884]: Three Bespoke Campaign Posters
+  [0.822,  0.00, 0.0585, 0.56,  0.00, 0.0585, 0.00,   0.000, 0.000, 0.000,   0.08,  0.42, -0.24,  0.0, 1.0, 0.0],
 
-  // ACT 09 [0.875..1.000]: 1:1 Fig 5 Pinned Center 3D Product -> Rises Cleanly as Luxury Collection & Spec Atelier Enters!
-  [0.880,  0.00, 0.0585, 0.68,  0.00, 0.0585, 0.00,   0.000,  0.004, 0.000,   0.14,  0.46, -0.36,  0.0, 1.0, 0.0],
-  [0.946,  0.00, 0.0585, 0.68,  0.00, 0.0585, 0.00,   0.000,  0.006, 0.000,   0.14,  1.18, -0.32,  0.0, 1.0, 0.0],
-  [0.968,  0.00, 0.0585, 0.68,  0.00, 0.0585, 0.00,   0.000,  0.340, 0.000,   0.14,  1.32, -0.30,  0.0, 1.0, 0.0],
+  // ACT 09 [0.890..1.000]: 1:1 Fig 5 Pinned Center 3D Product -> Rises Cleanly as Luxury Collection & Spec Atelier Enters!
+  [0.896,  0.00, 0.0585, 0.68,  0.00, 0.0585, 0.00,   0.000,  0.004, 0.000,   0.14,  0.46, -0.36,  0.0, 1.0, 0.0],
+  [0.952,  0.00, 0.0585, 0.68,  0.00, 0.0585, 0.00,   0.000,  0.006, 0.000,   0.14,  1.18, -0.32,  0.0, 1.0, 0.0],
+  [0.972,  0.00, 0.0585, 0.68,  0.00, 0.0585, 0.00,   0.000,  0.340, 0.000,   0.14,  1.32, -0.30,  0.0, 1.0, 0.0],
   [1.000,  0.00, 0.0585, 0.68,  0.00, 0.0585, 0.00,   0.000,  0.380, 0.000,   0.14,  1.38, -0.30,  0.0, 1.0, 0.0],
 ];
 
@@ -1294,14 +1295,14 @@ function updateCyclesBackdropPlates(s, climateVis, tempNorm) {
   }
 
   // Act 6 Skincare Formulation Atelier Podium & Bokeh Flacons
-  const a6 = smoothStepRange(s, 0.572, 0.588) * (1 - smoothStepRange(s, 0.680, 0.696));
+  const a6 = smoothStepRange(s, 0.572, 0.586) * (1 - smoothStepRange(s, 0.740, 0.754));
   if (ENV_PLATES.act6) {
     ENV_PLATES.act6.style.opacity = `${a6}`;
     if (a6 > 0.005) ENV_PLATES.act6.style.transform = `translate3d(${px}px, ${py}px, 0) scale(1.025)`;
   }
 
   // Act 7 Dedicated 45° Macro Skincare Vanity Return
-  const a7 = smoothStepRange(s, 0.692, 0.708) * (1 - smoothStepRange(s, 0.756, 0.774));
+  const a7 = smoothStepRange(s, 0.748, 0.760) * (1 - smoothStepRange(s, 0.800, 0.814));
   if (ENV_PLATES.act7) {
     ENV_PLATES.act7.style.opacity = `${a7}`;
     if (a7 > 0.005) ENV_PLATES.act7.style.transform = `translate3d(${px}px, ${py}px, 0) scale(1.025)`;
@@ -1320,9 +1321,9 @@ function updateStageDom(s, elapsed) {
     s < 0.380 ? "portable" :
     s < 0.495 ? "features" :
     s < 0.575 ? "blueprint" :
-    s < 0.692 ? "refill" :
-    s < 0.766 ? "vanityReturn" :
-    s < 0.870 ? "posters" : "finale";
+    s < 0.748 ? "refill" :
+    s < 0.808 ? "vanityReturn" :
+    s < 0.888 ? "posters" : "finale";
 
   for (const [k, el] of Object.entries(STAGES)) {
     el?.classList.toggle("is-active", k === activeKey);
@@ -1334,7 +1335,7 @@ function updateStageDom(s, elapsed) {
   else if (activeKey === "ai") theme = "void";
   else if (activeKey === "blueprint") theme = "cadwhite";
   else if (activeKey === "refill") theme = "refill";
-  else if (activeKey === "posters" && s >= 0.774) theme = "pearl";
+  else if (activeKey === "posters" && s >= 0.812) theme = "pearl";
   document.body.dataset.theme = theme;
   document.body.classList.toggle("in-rail-stage", activeKey === "features");
   document.body.classList.toggle("in-vanity-return", activeKey === "vanityReturn");
@@ -1344,7 +1345,7 @@ function updateStageDom(s, elapsed) {
   const navGroup =
     s < 0.380 ? "intro" :
     s < 0.575 ? "features" :
-    s < 0.870 ? "refill" : "model";
+    s < 0.888 ? "refill" : "model";
   document.querySelectorAll(".o-nav-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.navGroup === navGroup);
   });
@@ -1491,7 +1492,7 @@ function updateStageDom(s, elapsed) {
   // --------------------------------------------------------------------------
   if (activeKey === "posters") {
     const grid = document.getElementById("eco-cards-grid");
-    const u = smoothStepRange(s, 0.772, 0.806);
+    const u = smoothStepRange(s, 0.812, 0.842);
     if (grid) {
       grid.style.opacity = `${u}`;
       grid.style.transform = `translateY(${(1 - u) * 44}px)`;
@@ -1502,12 +1503,12 @@ function updateStageDom(s, elapsed) {
     const flow = document.getElementById("finale-flow");
     const pinCtrl = document.getElementById("finale-pinned-controls");
     if (flow) {
-      const sheetU = smoothStepRange(s, 0.892, 0.998);
+      const sheetU = smoothStepRange(s, 0.906, 0.998);
       const maxSheet = Math.max(0, flow.scrollHeight - window.innerHeight);
       flow.style.transform = `translateY(${-sheetU * maxSheet}px)`;
     }
     if (pinCtrl) {
-      pinCtrl.classList.toggle("is-hidden", s > 0.948);
+      pinCtrl.classList.toggle("is-hidden", s > 0.954);
     }
     // Highlight whichever review row is closest to the upper-middle active reading band (1:1 Fig 5!)
     const rows = document.querySelectorAll(".oryzo-review-row");
@@ -1544,7 +1545,8 @@ function animate() {
 
   const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   state.targetS = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
-  state.s = THREE.MathUtils.lerp(state.s, state.targetS, Math.min(1, dt * 8.5));
+  const sDamp = (state.s >= 0.570 && state.s <= 0.750) ? 4.4 : 8.5;
+  state.s = THREE.MathUtils.lerp(state.s, state.targetS, Math.min(1, dt * sDamp));
 
   updateStageDom(state.s, elapsed);
 
@@ -1583,19 +1585,26 @@ function animate() {
   // ==========================================================================
   // ACT 6 CHOREOGRAPHY: FRONT -> TURN REAR -> POP POD -> CONFORMING DRIP -> GOLDEN 3/4 MIST!
   // ==========================================================================
-  const inRefillAct = state.s >= 0.575 && state.s < 0.688;
+  const inRefillAct = state.s >= 0.575 && state.s < 0.748;
   let refillOverrideSpray = false;
 
   if (inRefillAct && refillRig) {
-    let refillU = THREE.MathUtils.clamp((state.s - 0.580) / 0.100, 0, 1);
+    let targetRefillU = THREE.MathUtils.clamp((state.s - 0.580) / 0.158, 0, 1);
     if (state.refillAutoPlaying) {
-      state.refillManualU = (state.refillManualU ?? 0) + dt / 7.8;
+      state.refillManualU = (state.refillManualU ?? 0) + dt / 14.5;
       if (state.refillManualU >= 1.0) {
         state.refillManualU = 1.0;
         state.refillAutoPlaying = false;
       }
-      refillU = state.refillManualU;
+      state.smoothRefillU = state.refillManualU;
+    } else {
+      state.smoothRefillU = THREE.MathUtils.lerp(
+        state.smoothRefillU ?? targetRefillU,
+        targetRefillU,
+        Math.min(1, dt * 2.8)
+      );
     }
+    const refillU = state.smoothRefillU;
 
     const rInfo = refillRig.update(refillU, elapsed);
     refillOverrideSpray = rInfo.shouldSpray;
@@ -1608,8 +1617,8 @@ function animate() {
     if (capEl) capEl.textContent = REFILL_STEP_CAPTIONS[rInfo.activeStep];
 
     // Smooth 3D rotation & Golden 3/4 Showcase Angle (1:1 matching sop32_sakura_kv.jpg!) in Beat 5:
-    const toRear = smoothStepRange(refillU, 0.12, 0.27);
-    const backToGolden3Q = smoothStepRange(refillU, 0.79, 0.89);
+    const toRear = smoothStepRange(refillU, 0.10, 0.22);
+    const backToGolden3Q = smoothStepRange(refillU, 0.80, 0.90);
     const rearWeight = toRear * (1 - backToGolden3Q);
 
     // Front (ry=0.16) -> Rear (ry=2.74) -> Golden 3/4 Hero Showcase (OLED front-left, broad inewme cover right, ~22° clockwise hero tilt!)
@@ -1618,7 +1627,7 @@ function animate() {
     rx = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.02, -0.14, backToGolden3Q), 0.06, rearWeight);
     rz = THREE.MathUtils.lerp(0.0, -0.38, backToGolden3Q * (1 - rearWeight));
 
-    const focusPod = smoothStepRange(refillU, 0.26, 0.38) * (1 - smoothStepRange(refillU, 0.77, 0.85));
+    const focusPod = smoothStepRange(refillU, 0.21, 0.34) * (1 - smoothStepRange(refillU, 0.78, 0.86));
     cy = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.090, 0.082, backToGolden3Q), 0.116, focusPod);
     ty = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.072, 0.058, backToGolden3Q), 0.092, focusPod);
     tx = THREE.MathUtils.lerp(0.00, -0.012, backToGolden3Q * (1 - focusPod));
@@ -1642,6 +1651,7 @@ function animate() {
     }
     state.refillAutoPlaying = false;
     state.refillManualU = null;
+    state.smoothRefillU = null;
   }
 
   const climateAutoSpray = climateVis > 0.45;
@@ -1655,8 +1665,8 @@ function animate() {
   sunKeyLight.castShadow = (shadowMode === "lying" && shadowVis > 0.02);
   let effShadowAlpha = shadowVis;
   if (inRefillAct) {
-    const refillU = THREE.MathUtils.clamp((state.s - 0.580) / 0.100, 0, 1);
-    const focusPod = smoothStepRange(refillU, 0.26, 0.38) * (1 - smoothStepRange(refillU, 0.77, 0.85));
+    const refillU = state.smoothRefillU ?? THREE.MathUtils.clamp((state.s - 0.580) / 0.158, 0, 1);
+    const focusPod = smoothStepRange(refillU, 0.21, 0.34) * (1 - smoothStepRange(refillU, 0.78, 0.86));
     effShadowAlpha = shadowVis * (1 - focusPod * 0.65);
   }
 
