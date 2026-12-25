@@ -126,6 +126,10 @@ body[data-theme="cadwhite"] {
   --ui-fg-inv: #faf2ef;
 }
 
+button {
+  outline: none;
+}
+
 ::selection {
   background: var(--accent);
   color: #ffffff;
@@ -967,7 +971,7 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 .ai-phase-b {
   position: absolute;
   inset: 0;
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  will-change: opacity;
 }
 .ai-left-title {
   position: absolute;
@@ -1975,42 +1979,38 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 }
 
 /* ========================================================================= */
-/* ACT 09 // 1:1 FIG 5 PINNED CENTER 3D PRODUCT + FULL-WIDTH DASHED ROWS     */
+/* ACT 09 // 1:1 FIG 5 PINNED CENTER 3D PRODUCT + LUXURY COUTURE ATELIER     */
 /* ========================================================================= */
-#stage-finale::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 82px;
-  z-index: 25;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(22, 15, 12, 0.90) 35%, rgba(22, 15, 12, 0) 100%);
+#stage-finale {
+  overflow: hidden;
+  /* Silky top alpha mask so scrolling quotes & photos dissolve cleanly BEFORE touching NanoHydra Go or INTRO/PRODUCT nav! */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0px, transparent 70px, #000 136px);
+  mask-image: linear-gradient(180deg, transparent 0px, transparent 70px, #000 136px);
 }
 
 .finale-pinned-controls {
   position: fixed;
   left: 50%;
-  top: 58px;
-  bottom: auto;
+  bottom: 26px;
+  top: auto;
   transform: translateX(-50%);
   z-index: 38;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 9px;
+  padding: 6px 10px;
   border-radius: 999px;
-  background: rgba(24, 16, 14, 0.84);
+  background: rgba(22, 14, 13, 0.86);
   backdrop-filter: blur(18px);
-  border: 1px solid rgba(250, 241, 236, 0.14);
+  border: 1px solid rgba(250, 241, 236, 0.16);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
   pointer-events: auto;
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 .finale-pinned-controls.is-hidden {
   opacity: 0;
   pointer-events: none;
-  transform: translateX(-50%) translateY(-12px);
+  transform: translateX(-50%) translateY(14px);
 }
 .fpc-btn {
   display: inline-flex;
@@ -2164,78 +2164,292 @@ body.cmf-open .fis-right-note { opacity: 0.05; }
   display: block;
 }
 
-/* C. 1:1 Oryzo Centered Narrow Specification & Edition Dossier */
-.oryzo-dossier-column {
-  max-width: 580px;
-  margin: 96px auto 72px;
-  padding: 0 24px;
-  color: rgba(250, 241, 236, 0.78);
+/* C. Couture Edition & Architectural Specification Atelier (Luxury Industrial-Design Showcase!) */
+.couture-atelier-showcase {
+  max-width: 1180px;
+  margin: 128px auto 88px;
+  padding: 0 42px;
+  color: var(--cream);
 }
-.odc-section {
+.cas-header {
+  max-width: 720px;
   margin-bottom: 44px;
 }
-.odc-section h5 {
+.cas-eyebrow {
+  display: inline-block;
   font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 700;
-  color: rgba(250, 241, 236, 0.46);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--accent);
   margin-bottom: 12px;
 }
-.odc-section p {
-  font-size: 15px;
+.cas-title {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 3.6vw, 52px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--cream);
+  margin-bottom: 14px;
+}
+.cas-lead {
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  font-weight: 400;
   line-height: 1.58;
-  margin-bottom: 18px;
+  color: rgba(250, 241, 236, 0.72);
 }
-.odc-dual-thumbs {
+
+.cas-editions-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-bottom: 56px;
 }
-.odc-edition-card {
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: 4px;
+.cas-edition-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(255, 248, 244, 0.045) 0%, rgba(255, 248, 244, 0.018) 100%);
+  border: 1px solid rgba(250, 241, 236, 0.11);
+  border-radius: 14px;
   overflow: hidden;
   padding: 0;
   color: var(--cream);
-  cursor: pointer;
   text-align: left;
-  transition: border-color 0.25s ease, transform 0.25s ease;
+  cursor: pointer;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.38s ease;
 }
-.odc-edition-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-3px);
+.cas-edition-card:hover,
+.cas-edition-card.active {
+  border-color: rgba(224, 90, 116, 0.62);
+  transform: translateY(-4px);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.42);
 }
-.odc-edition-card img {
+body[data-sku="white"] .cas-edition-card.active {
+  border-color: rgba(201, 136, 86, 0.68);
+}
+.cec-media {
+  position: relative;
   width: 100%;
-  aspect-ratio: 16 / 11;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #1a1110;
+}
+.cec-media img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.odc-edition-card span {
+.cas-edition-card:hover .cec-media img {
+  transform: scale(1.035);
+}
+.cec-pantone-tag {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(18, 12, 14, 0.72);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--cream);
+}
+.cec-body {
+  padding: 22px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cec-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+.cec-top-row h4 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.cec-sub {
   display: block;
-  padding: 10px 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: rgba(250, 241, 236, 0.64);
+}
+.cec-swatches {
+  display: flex;
+  gap: 6px;
+  padding-top: 4px;
+}
+.cec-swatches i {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  display: inline-block;
+}
+.cec-foot-row {
+  padding-top: 14px;
+  border-top: 1px dashed rgba(250, 241, 236, 0.16);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   font-family: var(--font-sans);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-weight: 600;
+  color: rgba(250, 241, 236, 0.56);
 }
-.odc-spec-code {
-  padding: 20px 22px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+.cec-cta {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--cream);
+}
+.cas-edition-card.active .cec-cta {
+  color: var(--accent);
+}
+
+.cas-bento-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: rgba(250, 241, 236, 0.58);
+}
+
+.cas-spec-bento {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.csb-cell {
+  padding: 24px 24px 22px;
+  border-radius: 12px;
+  background: rgba(255, 248, 244, 0.028);
+  border: 1px solid rgba(250, 241, 236, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+.csb-cell:hover {
+  background: rgba(255, 248, 244, 0.048);
+  border-color: rgba(250, 241, 236, 0.20);
+}
+.csb-cell small {
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  line-height: 1.72;
-  color: rgba(250, 241, 236, 0.72);
-  overflow-x: auto;
-  margin-bottom: 18px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent);
 }
-.odc-actions {
+.csb-cell strong {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 2.5vw, 38px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--cream);
+}
+.csb-cell strong span {
+  font-size: 0.50em;
+  font-weight: 600;
+  margin-left: 4px;
+  color: rgba(250, 241, 236, 0.72);
+}
+.csb-cell p {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.50;
+  color: rgba(250, 241, 236, 0.66);
+}
+
+.cas-action-bar {
+  padding: 22px 28px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(255, 248, 244, 0.05) 0%, rgba(224, 90, 116, 0.08) 100%);
+  border: 1px solid rgba(250, 241, 236, 0.12);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.cab-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cab-meta strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cab-brand {
+  font-style: italic;
+  font-weight: 600;
+}
+.cab-pill {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.66em;
+  padding: 2px 8px 3px;
+  border: 1.4px solid currentColor;
+  border-radius: 999px;
+  line-height: 1;
+}
+.cab-meta > span {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: rgba(250, 241, 236, 0.64);
+}
+.cab-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.footer-wordmark-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 34px;
+  color: var(--cream);
+  padding-top: 2px;
+}
+.fwb-brand {
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.fwb-go {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.62em;
+  line-height: 1;
+  padding: 4px 11px 5px;
+  border: 1.8px solid currentColor;
+  border-radius: 999px;
 }
 
 .oryzo-footer {
@@ -2286,7 +2500,8 @@ body.cmf-open .fis-right-note { opacity: 0.05; }
 @media (max-width: 960px) {
   .eco-cards-grid,
   .oryzo-review-row,
-  .odc-dual-thumbs,
+  .cas-editions-grid,
+  .cas-spec-bento,
   .footer-bottom-grid {
     grid-template-columns: 1fr;
   }

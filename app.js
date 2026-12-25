@@ -9,7 +9,7 @@ import {
   HandRig3D,
   ExplodedHardwareRig,
   RefillSequenceRig,
-} from "./scene-skincare.js?v=v4_cad_2";
+} from "./scene-skincare.js?v=v5_real";
 
 // ============================================================================
 // 0. CAD BLUEPRINT PRELOADER
@@ -130,20 +130,10 @@ controls.enabled = false;
 const hemiLight = new THREE.HemisphereLight(0xfffaf8, 0xd8c4bc, 0.72);
 scene.add(hemiLight);
 
-// Exact 1:1 Cycles MorningSun light direction (+0.264, +0.463, +0.846) -> casts soft warm shadows toward (-0.264, 0, -0.846)!
-const sunKeyLight = new THREE.DirectionalLight(0xfff4ea, 2.25);
+// Exact 1:1 Cycles MorningSun light direction — castShadow disabled since analytic 3-layer bokeh shadow stage eliminates hard PCF cutouts!
+const sunKeyLight = new THREE.DirectionalLight(0xfff4ea, 2.15);
 sunKeyLight.position.set(0.264, 0.463, 0.846);
-sunKeyLight.castShadow = true;
-sunKeyLight.shadow.mapSize.set(2048, 2048);
-sunKeyLight.shadow.camera.near = 0.05;
-sunKeyLight.shadow.camera.far = 2.2;
-sunKeyLight.shadow.camera.left = -0.18;
-sunKeyLight.shadow.camera.right = 0.18;
-sunKeyLight.shadow.camera.top = 0.18;
-sunKeyLight.shadow.camera.bottom = -0.18;
-sunKeyLight.shadow.bias = -0.0005;
-sunKeyLight.shadow.normalBias = 0.012;
-sunKeyLight.shadow.radius = 6.5;
+sunKeyLight.castShadow = false;
 scene.add(sunKeyLight);
 
 const chamferFillLight = new THREE.DirectionalLight(0xfffdf9, 1.15);
@@ -1147,10 +1137,10 @@ const TIMELINE_KEYS = [
   // ACT 08 [0.780..0.862]: Three Bespoke Campaign Posters
   [0.785,  0.00, 0.0585, 0.56,  0.00, 0.0585, 0.00,   0.000, 0.000, 0.000,   0.08,  0.42, -0.24,  0.0, 1.0, 0.0],
 
-  // ACT 09 [0.875..1.000]: 1:1 Fig 5 Pinned Center 3D Product -> Rises Above Dossier & Footer!
+  // ACT 09 [0.875..1.000]: 1:1 Fig 5 Pinned Center 3D Product -> Rises Cleanly as Luxury Collection & Spec Atelier Enters!
   [0.880,  0.00, 0.0585, 0.68,  0.00, 0.0585, 0.00,   0.000,  0.004, 0.000,   0.14,  0.46, -0.36,  0.0, 1.0, 0.0],
-  [0.958,  0.00, 0.0585, 0.68,  0.00, 0.0585, 0.00,   0.000,  0.008, 0.000,   0.14,  1.18, -0.32,  0.0, 1.0, 0.0],
-  [0.980,  0.00, 0.0585, 0.68,  0.00, 0.0585, 0.00,   0.000,  0.340, 0.000,   0.14,  1.32, -0.30,  0.0, 1.0, 0.0],
+  [0.946,  0.00, 0.0585, 0.68,  0.00, 0.0585, 0.00,   0.000,  0.006, 0.000,   0.14,  1.18, -0.32,  0.0, 1.0, 0.0],
+  [0.968,  0.00, 0.0585, 0.68,  0.00, 0.0585, 0.00,   0.000,  0.340, 0.000,   0.14,  1.32, -0.30,  0.0, 1.0, 0.0],
   [1.000,  0.00, 0.0585, 0.68,  0.00, 0.0585, 0.00,   0.000,  0.380, 0.000,   0.14,  1.38, -0.30,  0.0, 1.0, 0.0],
 ];
 
@@ -1375,9 +1365,10 @@ function updateStageDom(s, elapsed) {
 
   if (activeKey === "ai") {
     const pa = document.getElementById("ai-phase-a"), pb = document.getElementById("ai-phase-b");
-    const fadeSplitA = 1 - smoothStepRange(s, 0.130, 0.148);
+    const fadeSplitA = 1 - smoothStepRange(s, 0.128, 0.144);
+    const fadeInB = smoothStepRange(s, 0.144, 0.156);
     if (pa) pa.style.opacity = `${fadeSplitA}`;
-    if (pb) pb.style.opacity = isAiB ? "1" : "0";
+    if (pb) pb.style.opacity = `${fadeInB}`;
   } else {
     state.userToggledMistInHand = false;
   }
@@ -1504,7 +1495,7 @@ function updateStageDom(s, elapsed) {
       flow.style.transform = `translateY(${-sheetU * maxSheet}px)`;
     }
     if (pinCtrl) {
-      pinCtrl.classList.toggle("is-hidden", s > 0.962);
+      pinCtrl.classList.toggle("is-hidden", s > 0.948);
     }
     // Highlight whichever review row is closest to the upper-middle active reading band (1:1 Fig 5!)
     const rows = document.querySelectorAll(".oryzo-review-row");
@@ -1646,33 +1637,102 @@ function animate() {
   }
 
   const inCadWhiteStage = explodeU > 0.05;
-  const studioBright = Math.max(shadowVis, inRefillAct ? 0.90 : (inCadWhiteStage ? 1.0 : state.handBlend * 0.45));
-  hemiLight.intensity = THREE.MathUtils.lerp(0.38, inCadWhiteStage ? 1.15 : 0.88, studioBright);
-  sunKeyLight.intensity = THREE.MathUtils.lerp(2.35, inCadWhiteStage ? 2.45 : 2.15, studioBright);
-  rimGlowLight.intensity = THREE.MathUtils.lerp(2.05, inCadWhiteStage ? 1.35 : 1.10, studioBright);
+  const studioBright = Math.max(shadowVis, inRefillAct ? 0.90 : (inCadWhiteStage ? 1.0 : state.handBlend * 0.35));
 
-  // Smooth continuous color temperature modulation — ZERO boolean/ternary color jumps!
-  const _daySun = _unproj; // temp vec not used here, use module colors:
-  const cNormR = 1.0, cNormG = 0.957, cNormB = 0.918; // 0xfff4ea
-  const cHotR  = 1.0, cHotG  = 0.840, cHotB  = 0.680; // warm summer sunlight
-  const cColdR = 0.82, cColdG = 0.93, cColdB = 1.000; // crisp winter daylight
-  const clmR = THREE.MathUtils.lerp(cColdR, cHotR, state.climateTemp);
-  const clmG = THREE.MathUtils.lerp(cColdG, cHotG, state.climateTemp);
-  const clmB = THREE.MathUtils.lerp(cColdB, cHotB, state.climateTemp);
-  sunKeyLight.color.setRGB(
-    THREE.MathUtils.lerp(cNormR, clmR, climateVis),
-    THREE.MathUtils.lerp(cNormG, clmG, climateVis),
-    THREE.MathUtils.lerp(cNormB, clmB, climateVis)
+  // Harmonize environment & 4-point lighting across Studio, Act 2 Human Skin, Act 4 Cold/Hot Room & Act 5 White CAD:
+  scene.environmentIntensity = THREE.MathUtils.lerp(
+    THREE.MathUtils.lerp(0.54, 0.42, state.handBlend),
+    0.22,
+    climateVis
   );
+
+  // Calibrate intensities so Act 2 human skin keeps rich warm subsurface flesh tones (never ACES-bleached!)
+  // and Act 4 Cold/Hot matches the diffused window-lit Cycles vanity room 1:1!
+  const baseKeyInt = THREE.MathUtils.lerp(2.20, 1.58, state.handBlend);
+  hemiLight.intensity = THREE.MathUtils.lerp(
+    THREE.MathUtils.lerp(0.42, inCadWhiteStage ? 1.15 : 0.86, studioBright),
+    1.05,
+    climateVis
+  );
+  sunKeyLight.intensity = THREE.MathUtils.lerp(
+    THREE.MathUtils.lerp(baseKeyInt, inCadWhiteStage ? 2.40 : 1.95, studioBright),
+    1.45,
+    climateVis
+  );
+  chamferFillLight.intensity = THREE.MathUtils.lerp(
+    THREE.MathUtils.lerp(1.05, 0.78, state.handBlend),
+    1.55,
+    climateVis
+  );
+  rimGlowLight.intensity = THREE.MathUtils.lerp(
+    THREE.MathUtils.lerp(1.90, inCadWhiteStage ? 1.35 : 1.15, studioBright),
+    2.45,
+    climateVis
+  );
+
+  // Smoothly align light vectors in Act 4 to match the BRIGHT LEFT WINDOW (`BackRim` at (-0.55, 0.42, -0.20) in Cycles!)
+  // and in Act 2B to a flattering portrait front-left key light for natural finger & knuckle modeling!
+  const keyX = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.264, -0.22, state.handBlend), -0.42, climateVis);
+  const keyY = THREE.MathUtils.lerp(0.463, 0.38, climateVis);
+  const keyZ = THREE.MathUtils.lerp(0.846, 0.52, climateVis);
+  sunKeyLight.position.set(keyX, keyY, keyZ);
+
+  chamferFillLight.position.set(
+    THREE.MathUtils.lerp(-0.38, -0.52, climateVis),
+    THREE.MathUtils.lerp(0.32, 0.28, climateVis),
+    THREE.MathUtils.lerp(0.42, 0.34, climateVis)
+  );
+  rimGlowLight.position.set(
+    THREE.MathUtils.lerp(0.24, -0.56, climateVis),
+    THREE.MathUtils.lerp(0.30, 0.42, climateVis),
+    THREE.MathUtils.lerp(-0.52, -0.18, climateVis)
+  );
+
+  // Smooth continuous chromatic harmony across all 4 lights (Day <-> -10°C Alpine Frost <-> +45°C Summer Solar!)
+  const clmKeyR = THREE.MathUtils.lerp(0.50, 1.00, state.climateTemp);
+  const clmKeyG = THREE.MathUtils.lerp(0.78, 0.60, state.climateTemp);
+  const clmKeyB = THREE.MathUtils.lerp(1.00, 0.24, state.climateTemp);
+  sunKeyLight.color.setRGB(
+    THREE.MathUtils.lerp(1.000, clmKeyR, climateVis),
+    THREE.MathUtils.lerp(0.955, clmKeyG, climateVis),
+    THREE.MathUtils.lerp(0.915, clmKeyB, climateVis)
+  );
+
+  const clmFillR = THREE.MathUtils.lerp(0.42, 1.00, state.climateTemp);
+  const clmFillG = THREE.MathUtils.lerp(0.72, 0.54, state.climateTemp);
+  const clmFillB = THREE.MathUtils.lerp(1.00, 0.20, state.climateTemp);
+  chamferFillLight.color.setRGB(
+    THREE.MathUtils.lerp(1.00, clmFillR, climateVis),
+    THREE.MathUtils.lerp(0.98, clmFillG, climateVis),
+    THREE.MathUtils.lerp(0.96, clmFillB, climateVis)
+  );
+
+  const clmSkyR = THREE.MathUtils.lerp(0.40, 1.00, state.climateTemp);
+  const clmSkyG = THREE.MathUtils.lerp(0.66, 0.58, state.climateTemp);
+  const clmSkyB = THREE.MathUtils.lerp(0.96, 0.26, state.climateTemp);
+  hemiLight.color.setRGB(
+    THREE.MathUtils.lerp(1.00, clmSkyR, climateVis),
+    THREE.MathUtils.lerp(0.98, clmSkyG, climateVis),
+    THREE.MathUtils.lerp(0.97, clmSkyB, climateVis)
+  );
+  const clmGndR = THREE.MathUtils.lerp(0.18, 0.52, state.climateTemp);
+  const clmGndG = THREE.MathUtils.lerp(0.30, 0.24, state.climateTemp);
+  const clmGndB = THREE.MathUtils.lerp(0.46, 0.10, state.climateTemp);
+  hemiLight.groundColor.setRGB(
+    THREE.MathUtils.lerp(0.847, clmGndR, climateVis),
+    THREE.MathUtils.lerp(0.769, clmGndG, climateVis),
+    THREE.MathUtils.lerp(0.737, clmGndB, climateVis)
+  );
+
   if (inCadWhiteStage) {
     rimGlowLight.color.setHex(0xf2f6ff);
   } else {
-    const rBaseR = THREE.MathUtils.lerp(1.00, 0.72, state.handBlend);
-    const rBaseG = THREE.MathUtils.lerp(0.87, 0.60, state.handBlend);
-    const rBaseB = THREE.MathUtils.lerp(0.90, 1.00, state.handBlend);
-    const rClmR = THREE.MathUtils.lerp(0.65, 1.00, state.climateTemp);
-    const rClmG = THREE.MathUtils.lerp(0.90, 0.72, state.climateTemp);
-    const rClmB = THREE.MathUtils.lerp(1.00, 0.52, state.climateTemp);
+    const rBaseR = THREE.MathUtils.lerp(1.00, 0.96, state.handBlend);
+    const rBaseG = THREE.MathUtils.lerp(0.87, 0.78, state.handBlend);
+    const rBaseB = THREE.MathUtils.lerp(0.90, 0.74, state.handBlend);
+    const rClmR = THREE.MathUtils.lerp(0.54, 1.00, state.climateTemp);
+    const rClmG = THREE.MathUtils.lerp(0.88, 0.66, state.climateTemp);
+    const rClmB = THREE.MathUtils.lerp(1.00, 0.22, state.climateTemp);
     rimGlowLight.color.setRGB(
       THREE.MathUtils.lerp(rBaseR, rClmR, climateVis),
       THREE.MathUtils.lerp(rBaseG, rClmG, climateVis),
@@ -1709,9 +1769,9 @@ function animate() {
     }
 
     const openGlow = THREE.MathUtils.clamp(state.podMm / 18.0, 0, 1);
-    heroUnit.mats.chamberMat.emissiveIntensity = openGlow * 0.68 + climateVis * 0.55;
-    heroUnit.mats.podInnerMat.emissiveIntensity = openGlow * 0.36 + climateVis * 0.35;
-    heroUnit.bayLight.intensity = openGlow * 0.42 + climateVis * 0.25;
+    heroUnit.mats.chamberMat.emissiveIntensity = openGlow * 0.68 + climateVis * 0.12;
+    heroUnit.mats.podInnerMat.emissiveIntensity = openGlow * 0.36 + climateVis * 0.08;
+    heroUnit.bayLight.intensity = openGlow * 0.42 + climateVis * 0.06;
 
     state.topLatchPress = Math.max(0, state.topLatchPress - dt * 4.2);
     state.btnOPress = Math.max(0, state.btnOPress - dt * 5.5);
@@ -1765,9 +1825,9 @@ function animate() {
       _projVec.set(0, anchorY, 0).applyMatrix4(heroUnit.spinGroup.matrixWorld);
       const ax = shadowMode === "floating" ? 0.010 : _projVec.x;
       const az = shadowMode === "floating" ? 0.000 : _projVec.z;
-      skincareEnv.updateShadowStage(effShadowAlpha, shadowMode, ax, az, heroUnit.root.rotation.y);
+      skincareEnv.updateShadowStage(effShadowAlpha, shadowMode, ax, az, heroUnit.root.rotation.y, climateVis, state.climateTemp);
     } else {
-      skincareEnv.updateShadowStage(0, shadowMode, 0, 0, 0);
+      skincareEnv.updateShadowStage(0, shadowMode, 0, 0, 0, 0, 0.5);
     }
 
     updateExplodedCallouts(explodeU);

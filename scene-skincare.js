@@ -2,79 +2,105 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 /**
- * Physically Matched Multi-Layer Contact-Occlusion & Soft Penumbra Stage:
- * - Zero opaque horizon planes -> mathematically eliminates hard horizon cuts.
- * - Matches Cycles MorningSun (+0.264, +0.463, +0.846) -> casts soft warm shadows toward (-0.264, 0, -0.846).
- * - Supports 3 distinct optical modes:
- *     "standing" (Act 4): snug 68x38mm base contact AO + soft directional penumbra + subtle blurred PCF shadow
- *     "lying"    (Act 1 & Act 7): 124x68mm stadium contact AO under resting body + soft directional penumbra
- *     "floating" (Act 6 Podium): wide diffused ambient shadow ONLY on podium (NO sharp floating dropper cutout!)
+ * Physically Matched 3-Layer Feathered Analytic Contact & Optical Penumbra Stage:
+ * - Zero hard PCFShadowMap ShadowMaterial silhouettes -> eliminates crisp cardboard-cutout shadows 100%!
+ * - Matches Blender Cycles f/3.2 optical bokeh & MorningSun/Window-Rim light direction (`act3_portal_last_act4_match.jpg`).
+ * - Dynamically tints shadow chromaticity across Day (+22°C warm rose-taupe), Winter Cold (-10°C cool alpine slate),
+ *   and Summer Heat (+45°C warm golden umber).
  */
+function createFeatheredStadiumTexture(size, wFrac, hFrac, blurPx, maxAlpha) {
+  const can = document.createElement("canvas");
+  can.width = size;
+  can.height = size;
+  const ctx = can.getContext("2d");
+  ctx.clearRect(0, 0, size, size);
+  ctx.save();
+  ctx.filter = `blur(${blurPx}px)`;
+  ctx.fillStyle = `rgba(255, 255, 255, ${maxAlpha})`;
+  const w = size * wFrac;
+  const h = size * hFrac;
+  const x = (size - w) * 0.5;
+  const y = (size - h) * 0.5;
+  const r = Math.min(w, h) * 0.5;
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(x, y, w, h, r);
+  } else {
+    ctx.ellipse(size * 0.5, size * 0.5, w * 0.5, h * 0.5, 0, 0, Math.PI * 2);
+  }
+  ctx.fill();
+  ctx.restore();
+
+  // Radial vignette guard near canvas edges -> guarantees 0.000 alpha at UV borders!
+  const imgData = ctx.getImageData(0, 0, size, size);
+  const d = imgData.data;
+  const half = size * 0.5;
+  for (let py = 0; py < size; py++) {
+    for (let px = 0; px < size; px++) {
+      const nr = Math.hypot((px - half) / half, (py - half) / half);
+      if (nr > 0.72) {
+        const fade = Math.max(0, 1 - (nr - 0.72) / 0.24);
+        d[(py * size + px) * 4 + 3] = Math.round(d[(py * size + px) * 4 + 3] * fade * fade);
+      }
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+  const tex = new THREE.CanvasTexture(can);
+  tex.anisotropy = 4;
+  return tex;
+}
+
 export function createSkincareStudioEnvironment(scene) {
   const shadowStageGroup = new THREE.Group();
   scene.add(shadowStageGroup);
 
-  const shadowCatcherMat = new THREE.ShadowMaterial({
-    color: 0x3b2024,
-    opacity: 0.14,
-    transparent: true,
-    depthWrite: false,
-  });
-  const shadowCatcherMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), shadowCatcherMat);
-  shadowCatcherMesh.rotation.x = -Math.PI * 0.5;
-  shadowCatcherMesh.position.set(0, 0.0028, 0);
-  shadowCatcherMesh.receiveShadow = true;
-  shadowStageGroup.add(shadowCatcherMesh);
-
-  // High-res soft stadium Contact AO texture (snug around base/chassis perimeter)
-  const aoCan = document.createElement("canvas");
-  aoCan.width = 512;
-  aoCan.height = 512;
-  const aoCtx = aoCan.getContext("2d");
-  const aoGrad = aoCtx.createRadialGradient(256, 256, 18, 256, 256, 236);
-  aoGrad.addColorStop(0.00, "rgba(42, 20, 24, 0.62)");
-  aoGrad.addColorStop(0.38, "rgba(46, 22, 26, 0.34)");
-  aoGrad.addColorStop(0.72, "rgba(52, 26, 30, 0.10)");
-  aoGrad.addColorStop(1.00, "rgba(52, 26, 30, 0.00)");
-  aoCtx.fillStyle = aoGrad;
-  aoCtx.fillRect(0, 0, 512, 512);
-  const aoTex = new THREE.CanvasTexture(aoCan);
-
+  // Layer 1: Tight base crevice contact occlusion (snug 2:1 rounded stadium around 61x29mm chassis base!)
+  const creviceTex = createFeatheredStadiumTexture(512, 0.44, 0.23, 14, 0.92);
   const contactAoMat = new THREE.MeshBasicMaterial({
-    map: aoTex,
+    color: new THREE.Color(0x3a2024),
+    map: creviceTex,
     transparent: true,
-    opacity: 0.55,
+    opacity: 0.56,
     depthWrite: false,
   });
-  const contactAoMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.124, 0.072), contactAoMat);
+  const contactAoMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.145, 0.145), contactAoMat);
   contactAoMesh.rotation.x = -Math.PI * 0.5;
-  contactAoMesh.position.set(0, 0.0030, 0);
+  contactAoMesh.position.set(0, 0.0031, 0);
   shadowStageGroup.add(contactAoMesh);
 
-  // Wide Gaussian directional penumbra drifting gently toward (-0.264, 0, -0.846) matching MorningSun!
-  const penCan = document.createElement("canvas");
-  penCan.width = 512;
-  penCan.height = 512;
-  const penCtx = penCan.getContext("2d");
-  const penGrad = penCtx.createRadialGradient(256, 256, 8, 256, 256, 248);
-  penGrad.addColorStop(0.00, "rgba(50, 26, 30, 0.32)");
-  penGrad.addColorStop(0.45, "rgba(54, 28, 32, 0.15)");
-  penGrad.addColorStop(0.80, "rgba(58, 30, 34, 0.04)");
-  penGrad.addColorStop(1.00, "rgba(58, 30, 34, 0.00)");
-  penCtx.fillStyle = penGrad;
-  penCtx.fillRect(0, 0, 512, 512);
-  const penTex = new THREE.CanvasTexture(penCan);
-
-  const penumbraMat = new THREE.MeshBasicMaterial({
-    map: penTex,
+  // Layer 2: Soft near-base umbra (bridges base crease smoothly into pebble leather tray)
+  const umbraTex = createFeatheredStadiumTexture(512, 0.38, 0.25, 36, 0.75);
+  const midUmbraMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(0x3e2227),
+    map: umbraTex,
     transparent: true,
-    opacity: 0.32,
+    opacity: 0.26,
     depthWrite: false,
   });
-  const penumbraMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.165, 0.110), penumbraMat);
+  const midUmbraMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.195, 0.195), midUmbraMat);
+  midUmbraMesh.rotation.x = -Math.PI * 0.5;
+  midUmbraMesh.position.set(0, 0.0030, 0);
+  shadowStageGroup.add(midUmbraMesh);
+
+  // Layer 3: Wide optical-bokeh directional penumbra (feathered away from MorningSun toward back-left, 1:1 Cycles!)
+  const penTex = createFeatheredStadiumTexture(512, 0.34, 0.24, 64, 0.60);
+  const penumbraMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(0x42252a),
+    map: penTex,
+    transparent: true,
+    opacity: 0.18,
+    depthWrite: false,
+  });
+  const penumbraMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.310, 0.310), penumbraMat);
   penumbraMesh.rotation.x = -Math.PI * 0.5;
   penumbraMesh.position.set(0, 0.0029, 0);
   shadowStageGroup.add(penumbraMesh);
+
+  const _cDay  = new THREE.Color(0x3c2126);
+  const _cCold = new THREE.Color(0x132b42);
+  const _cHot  = new THREE.Color(0x4a1d09);
+  const _cClm  = new THREE.Color();
+  const _cOut  = new THREE.Color();
 
   /**
    * @param {number} alpha [0..1]
@@ -82,52 +108,71 @@ export function createSkincareStudioEnvironment(scene) {
    * @param {number} anchorX world X of product center
    * @param {number} anchorZ world Z of product center
    * @param {number} yawRad ground-plane yaw orientation
+   * @param {number} climateVis [0..1] blend into Act 4 Cold/Hot lighting
+   * @param {number} climateTemp [0..1] 0 = -10°C Cold, 1 = +45°C Hot
    */
-  function updateShadowStage(alpha, mode = "lying", anchorX = 0, anchorZ = 0, yawRad = 0) {
+  function updateShadowStage(alpha, mode = "lying", anchorX = 0, anchorZ = 0, yawRad = 0, climateVis = 0, climateTemp = 0.5) {
     const vis = alpha > 0.01;
     shadowStageGroup.visible = vis;
     if (!vis) return;
 
+    // Chromatically match shadow tint to room daylight / winter frost / summer heat!
+    _cClm.copy(_cCold).lerp(_cHot, climateTemp);
+    _cOut.copy(_cDay).lerp(_cClm, climateVis);
+    contactAoMat.color.copy(_cOut);
+    midUmbraMat.color.copy(_cOut);
+    penumbraMat.color.copy(_cOut);
+
     if (mode === "floating") {
-      // Act 6 Floating Podium: ZERO sharp directional cutout shadow, only ultra-soft diffused ambient glow under podium center!
-      shadowCatcherMesh.visible = false;
-      contactAoMesh.position.set(anchorX, 0.0030, anchorZ);
+      // Act 6 Floating Podium: ultra-soft diffused ambient glow centered on circular travertine podium
+      contactAoMesh.position.set(anchorX, 0.0031, anchorZ);
       contactAoMesh.rotation.set(-Math.PI * 0.5, 0, 0);
-      contactAoMesh.scale.set(1.38, 1.55, 1.0);
-      contactAoMat.opacity = 0.22 * alpha;
+      contactAoMesh.scale.set(1.15, 1.35, 1.0);
+      contactAoMat.opacity = 0.16 * alpha;
 
-      penumbraMesh.position.set(anchorX - 0.010, 0.0029, anchorZ - 0.016);
+      midUmbraMesh.position.set(anchorX - 0.006, 0.0030, anchorZ - 0.010);
+      midUmbraMesh.rotation.set(-Math.PI * 0.5, 0, 0);
+      midUmbraMesh.scale.set(1.10, 1.15, 1.0);
+      midUmbraMat.opacity = 0.12 * alpha;
+
+      penumbraMesh.position.set(anchorX - 0.012, 0.0029, anchorZ - 0.018);
       penumbraMesh.rotation.set(-Math.PI * 0.5, 0, 0);
-      penumbraMesh.scale.set(1.45, 1.45, 1.0);
-      penumbraMat.opacity = 0.14 * alpha;
+      penumbraMesh.scale.set(1.05, 1.05, 1.0);
+      penumbraMat.opacity = 0.08 * alpha;
     } else if (mode === "standing") {
-      // Act 4 Standing on Leather Tray: snug 68x38mm base AO + feathered back-left sun penumbra!
-      shadowCatcherMesh.visible = true;
-      shadowCatcherMat.opacity = 0.12 * alpha;
-
-      contactAoMesh.position.set(anchorX, 0.0030, anchorZ);
+      // Act 4 Standing on Leather Tray: snug 61x29mm base contact AO + soft back-away feathered penumbra (1:1 Cycles!)
+      contactAoMesh.position.set(anchorX, 0.0031, anchorZ);
       contactAoMesh.rotation.set(-Math.PI * 0.5, 0, yawRad);
-      contactAoMesh.scale.set(0.62, 0.62, 1.0);
-      contactAoMat.opacity = 0.52 * alpha;
+      contactAoMesh.scale.set(0.96, 0.96, 1.0);
+      contactAoMat.opacity = 0.62 * alpha;
 
-      penumbraMesh.position.set(anchorX - 0.020, 0.0029, anchorZ - 0.034);
-      penumbraMesh.rotation.set(-Math.PI * 0.5, 0, yawRad - 0.25);
-      penumbraMesh.scale.set(0.92, 1.05, 1.0);
-      penumbraMat.opacity = 0.30 * alpha;
-    } else {
-      // Act 1 & Act 7 Lying on Blush Calfskin Tray: snug 124x72mm chassis contact AO + warm back-left penumbra!
-      shadowCatcherMesh.visible = true;
-      shadowCatcherMat.opacity = 0.13 * alpha;
+      // Cast gently away from camera & slightly back-right/center matching left-window + overhead fill balance:
+      const castShiftX = THREE.MathUtils.lerp(-0.012, 0.014, climateVis);
+      midUmbraMesh.position.set(anchorX + castShiftX * 0.55, 0.0030, anchorZ - 0.018);
+      midUmbraMesh.rotation.set(-Math.PI * 0.5, 0, yawRad);
+      midUmbraMesh.scale.set(0.95, 1.05, 1.0);
+      midUmbraMat.opacity = 0.25 * alpha;
 
-      contactAoMesh.position.set(anchorX, 0.0030, anchorZ);
-      contactAoMesh.rotation.set(-Math.PI * 0.5, 0, yawRad);
-      contactAoMesh.scale.set(1.06, 1.04, 1.0);
-      contactAoMat.opacity = 0.54 * alpha;
-
-      penumbraMesh.position.set(anchorX - 0.012, 0.0029, anchorZ - 0.022);
+      penumbraMesh.position.set(anchorX + castShiftX, 0.0029, anchorZ - 0.042);
       penumbraMesh.rotation.set(-Math.PI * 0.5, 0, yawRad);
-      penumbraMesh.scale.set(1.05, 1.02, 1.0);
-      penumbraMat.opacity = 0.28 * alpha;
+      penumbraMesh.scale.set(0.92, 1.10, 1.0);
+      penumbraMat.opacity = 0.15 * alpha;
+    } else {
+      // Act 1 & Act 7 Lying on Blush Calfskin Tray: snug 117x61mm chassis contact AO + warm feathered penumbra
+      contactAoMesh.position.set(anchorX, 0.0031, anchorZ);
+      contactAoMesh.rotation.set(-Math.PI * 0.5, 0, yawRad);
+      contactAoMesh.scale.set(1.72, 1.92, 1.0);
+      contactAoMat.opacity = 0.56 * alpha;
+
+      midUmbraMesh.position.set(anchorX - 0.008, 0.0030, anchorZ - 0.015);
+      midUmbraMesh.rotation.set(-Math.PI * 0.5, 0, yawRad);
+      midUmbraMesh.scale.set(1.38, 1.48, 1.0);
+      midUmbraMat.opacity = 0.24 * alpha;
+
+      penumbraMesh.position.set(anchorX - 0.018, 0.0029, anchorZ - 0.028);
+      penumbraMesh.rotation.set(-Math.PI * 0.5, 0, yawRad);
+      penumbraMesh.scale.set(1.10, 1.15, 1.0);
+      penumbraMat.opacity = 0.14 * alpha;
     }
   }
 
@@ -139,8 +184,11 @@ export function createSkincareStudioEnvironment(scene) {
 }
 
 /**
- * Act 2 Official Blender Studio CC0 Sculpted Realistic Female Hand ("hand_rig_3d.glb?v=v4")
- * Ready-made anatomical human hand asset posed around NanoHydra Go — zero procedural modeling!
+ * Act 2 Official Blender Studio CC0 Sculpted Female Hand ("hand_studio_real.glb?v=v5_real")
+ * - Cycles-baked 2K human skin albedo (vascular blush + palmar creases + chromophore mottling)
+ * - Cycles-baked 2K rhomboid sulcus cutis micro-pore normal map & 1K velvet skin roughness map
+ * - Cycles-baked 1K manicured natural pink fingernail map (milky lunula + rosy bed + sheer ivory tip)
+ * - Real-time Pre-Integrated Dermal Subsurface Scattering (`onBeforeCompile` red-channel wrap + terminator bleed)
  */
 export class HandRig3D {
   constructor(deviceRootGroup) {
@@ -148,31 +196,76 @@ export class HandRig3D {
     this.root.visible = false;
     deviceRootGroup.add(this.root);
 
+    const tl = new THREE.TextureLoader();
+    const loadMap = (url, srgb) => {
+      const t = tl.load(url);
+      t.flipY = false;
+      t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.anisotropy = 8;
+      return t;
+    };
+
+    const skinAlbedo = loadMap("./assets/hand_skin_albedo.png?v=v5_real", true);
+    const skinNormal = loadMap("./assets/hand_skin_normal.png?v=v5_real", false);
+    const skinRough  = loadMap("./assets/hand_skin_roughness.png?v=v5_real", false);
+    const nailAlbedo = loadMap("./assets/hand_nails_albedo.png?v=v5_real", true);
+
     this.skinMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color().setRGB(0.90, 0.62, 0.54, THREE.LinearSRGBColorSpace),
-      roughness: 0.39,
+      color: new THREE.Color(0xffffff),
+      map: skinAlbedo,
+      normalMap: skinNormal,
+      normalScale: new THREE.Vector2(0.58, 0.58),
+      roughnessMap: skinRough,
+      roughness: 1.0,
       metalness: 0.0,
-      ior: 1.42,
-      sheen: 0.36,
-      sheenRoughness: 0.48,
-      sheenColor: new THREE.Color(0xffddd3),
-      clearcoat: 0.04,
-      clearcoatRoughness: 0.48,
-      emissive: new THREE.Color(0x3e1b15),
-      emissiveIntensity: 0.22,
+      ior: 1.40,
+      specularIntensity: 0.38,
+      sheen: 0.28,
+      sheenRoughness: 0.68,
+      sheenColor: new THREE.Color(0xffd0be),
+      clearcoat: 0.0,
+      envMapIntensity: 0.48,
       transparent: false,
       depthWrite: true,
     });
 
+    // Real-time Pre-Integrated Dermal Subsurface Scattering (warm crimson wrap across finger shadow terminators!)
+    this.skinMat.customProgramCacheKey = () => "human-skin-sss-v5";
+    this.skinMat.onBeforeCompile = (shader) => {
+      const sssPatch = `
+        float rawDotNL = dot( geometryNormal, directLight.direction );
+        float wrapR = smoothstep( -0.58, 0.94, rawDotNL );
+        float wrapG = smoothstep( -0.26, 0.97, rawDotNL );
+        float wrapB = smoothstep( -0.10, 0.99, rawDotNL );
+        vec3 sssDiff = vec3(
+          max( dotNL, wrapR * 0.86 ),
+          max( dotNL, wrapG * 0.70 ),
+          max( dotNL, wrapB * 0.60 )
+        );
+        float termBleed = smoothstep( -0.52, 0.16, rawDotNL ) * ( 1.0 - smoothstep( 0.02, 0.54, rawDotNL ) );
+        vec3 irradiance = ( sssDiff + termBleed * vec3( 0.32, 0.080, 0.042 ) ) * directLight.color;
+      `;
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <lights_physical_pars_fragment>",
+        THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+          "vec3 irradiance = dotNL * directLight.color;",
+          sssPatch
+        )
+      );
+    };
+
     this.nailMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color().setRGB(0.95, 0.71, 0.74, THREE.LinearSRGBColorSpace),
-      roughness: 0.08,
+      color: new THREE.Color(0xffffff),
+      map: nailAlbedo,
+      roughness: 0.12,
       metalness: 0.0,
       ior: 1.50,
+      specularIntensity: 0.85,
       clearcoat: 0.92,
-      clearcoatRoughness: 0.06,
-      emissive: new THREE.Color(0x321418),
-      emissiveIntensity: 0.16,
+      clearcoatRoughness: 0.07,
+      sheen: 0.12,
+      sheenColor: new THREE.Color(0xffe2de),
+      envMapIntensity: 0.68,
       transparent: false,
       depthWrite: true,
     });
@@ -183,13 +276,13 @@ export class HandRig3D {
   async load() {
     return new Promise((resolve) => {
       new GLTFLoader().load(
-        "./assets/hand_rig_3d.glb?v=v5",
+        "./assets/hand_studio_real.glb?v=v5_real",
         (gltf) => {
           gltf.scene.traverse((o) => {
             if (!o.isMesh) return;
-            o.castShadow = true;
+            o.castShadow = false;
             o.receiveShadow = false;
-            if (o.name.includes("Nails")) {
+            if (o.name.includes("Nails") || (o.material && o.material.name && o.material.name.includes("Nails"))) {
               o.material = this.nailMat;
             } else {
               o.material = this.skinMat;
