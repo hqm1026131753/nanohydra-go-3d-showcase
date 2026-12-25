@@ -383,8 +383,8 @@ export class ExplodedHardwareRig {
 
     // Outer shell parts from nanohydra_go.glb that participate in Fig-3 horizontal explosion:
     // Note: Side_Panel_B, Pod_Group, Bottom_Plate, and Internal_Core hide when exploded so their high-detail real CAD counterparts show!
-    // 100% True Coaxial Mechanical CAD Offsets (mobileLite scales ONLY coaxial Z spacing by 1.24x for generous air gaps along top-left -> bottom-right diagonal!)
-    const zk = mobileLite ? 1.24 : 1.0;
+    // 100% True Coaxial Mechanical CAD Offsets (mobileLite scales ONLY coaxial Z spacing by 1.88x for clean separation under steep portrait diagonal camera!)
+    const zk = mobileLite ? 1.88 : 1.0;
     const SHELL_OFFSETS = {
       Nozzle_Steel:      { delta: new THREE.Vector3(-0.042,  0.010,  0.000), mod: 3 },
       Nozzle_Cone_Bezel: { delta: new THREE.Vector3(-0.032,  0.008,  0.000), mod: 3 },
@@ -422,12 +422,10 @@ export class ExplodedHardwareRig {
     const shTex = new THREE.CanvasTexture(shCan);
 
     this.floorShadowGroup = new THREE.Group();
-    if (!mobileLite) {
-      this.internalGroup.add(this.floorShadowGroup);
-    }
+    this.internalGroup.add(this.floorShadowGroup);
     this.floorShadowMats = [];
 
-    const colZ = [-0.184, -0.125, -0.068, 0.000, 0.065, 0.118, 0.168];
+    const colZ = [-0.184 * zk, -0.125 * zk, -0.068 * zk, 0.000, 0.065 * zk, 0.118 * zk, 0.168 * zk];
     const colScale = [0.75, 0.85, 0.65, 1.15, 0.65, 0.85, 0.75];
     colZ.forEach((zOff, idx) => {
       const sm = new THREE.MeshBasicMaterial({ map: shTex, transparent: true, opacity: 0, depthWrite: false });
@@ -497,7 +495,7 @@ export class ExplodedHardwareRig {
       metalness: 0.02,
     });
 
-    const zk = this.mobileLite ? 1.24 : 1.0;
+    const zk = this.mobileLite ? 1.88 : 1.0;
     const CAD_OFFSETS = {
       CAD_Cover_Left:            { delta: new THREE.Vector3( 0.000, -0.004, -0.184 * zk), rotX: 0.00, mod: 0, useSatin: true },
       CAD_Bracket_Clear_L:       { delta: new THREE.Vector3( 0.000, -0.002, -0.125 * zk), rotX: 0.00, mod: 2, mat: clearPcMat },

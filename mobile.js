@@ -1121,9 +1121,9 @@ const MOBILE_TIMELINE_KEYS = [
   [0.436, 32.0, -0.460, 0.1550, 0.79,  0.000, 0.0560, 0.000,  0.0000, 0.0030, 0.008,   0.01, 0.28,  0.00,  1.0, 0.0, 1.0],
   [0.484, 32.0, -0.460, 0.1550, 0.79,  0.000, 0.0560, 0.000,  0.0000, 0.0030, 0.008,   0.01, 0.28,  0.00,  1.0, 0.0, 1.0],
 
-  // ACT 05 [0.496..0.572]: Pure Coaxial Top-Left -> Bottom-Right Isometric Explosion (Rz(-62°)*Ry(1.16)*Rx(0.06), Zero Overlap & Zero Disorder!)
-  [0.504, 36.0,  0.000, 0.0585, 1.05,  0.000, 0.0585, 0.000, -0.0040, 0.0040, 0.000,   0.99029, 0.75712, -0.69827,  0.0, 1.0, 0.0],
-  [0.566, 36.0,  0.000, 0.0585, 1.05,  0.000, 0.0585, 0.000, -0.0040, 0.0040, 0.000,   1.00800, 0.77800, -0.69827,  0.0, 1.0, 0.0],
+  // ACT 05 [0.496..0.572]: Upright Desktop-Style Parts + Steep 49° Elevated Isometric Camera -> Pure Coaxial Top-Left to Bottom-Right Portrait Explosion!
+  [0.504, 32.0,  0.000, 1.2360, 1.024,  0.000, 0.0585, 0.000, -0.0080, 0.0100, 0.000,   0.00000, 0.45400,  0.00000,  0.0, 1.0, 0.0],
+  [0.566, 32.0,  0.000, 1.2360, 1.024,  0.000, 0.0585, 0.000, -0.0080, 0.0100, 0.000,   0.00000, 0.48200,  0.00000,  0.0, 1.0, 0.0],
 
   // ACT 06 [0.580..0.742]: Expanded Unhurried Skincare Formulation Atelier + Top Pop + Conforming Drip + Golden 3/4 Mist
   [0.584, 29.0, -0.440, 0.0900, 0.26,  0.000, 0.0720, 0.000,  0.0040, 0.0140, 0.000,   0.02, 0.18,  0.00,  0.8, 0.0, 0.0],
@@ -1484,7 +1484,8 @@ function animate() {
   // Act 5 CAD Explosion + Zoom-on-Module Focus
   const explodeU = smoothStepRange(state.s, 0.494, 0.514) * (1 - smoothStepRange(state.s, 0.560, 0.576));
   if (explodeU > 0.01 && state.bpFocusModule >= 0) {
-    cz = THREE.MathUtils.lerp(cz, 0.84, explodeU);
+    cy = THREE.MathUtils.lerp(cy, 0.96, explodeU);
+    cz = THREE.MathUtils.lerp(cz, 0.80, explodeU);
   }
 
   // Act 6 Refill Choreography (Unhurried, Damped Pacing for Portrait Center Window!)
