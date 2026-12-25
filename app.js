@@ -9,7 +9,7 @@ import {
   HandRig3D,
   ExplodedHardwareRig,
   RefillSequenceRig,
-} from "./scene-skincare.js?v=v10_fingerfix";
+} from "./scene-skincare.js?v=v11_cadbig";
 
 // ============================================================================
 // 0. CAD BLUEPRINT PRELOADER
@@ -1133,9 +1133,9 @@ const TIMELINE_KEYS = [
   [0.436, -0.34, 0.078,  0.41, -0.03, 0.066, -0.02,   0.022, 0.003, 0.000,   0.01,  0.24,  0.00,  1.0, 0.0, 1.0],
   [0.484, -0.34, 0.078,  0.41, -0.03, 0.066, -0.02,   0.022, 0.003, 0.000,   0.01,  0.24,  0.00,  1.0, 0.0, 1.0],
 
-  // ACT 05 [0.496..0.572]: 1:1 Screenshot-3 Pure Studio 7-Column Horizontal Real CAD Explosion!
-  [0.504,  0.00, 0.062,  0.90,  0.00, 0.052,  0.00,   0.000, 0.000, 0.000,   0.05,  1.05,  0.00,  0.0, 1.0, 0.0],
-  [0.566,  0.00, 0.062,  0.90,  0.00, 0.052,  0.00,   0.000, 0.000, 0.000,   0.05,  1.08,  0.00,  0.0, 1.0, 0.0],
+  // ACT 05 [0.496..0.572]: 1:1 Screenshot-3 Pure Studio 7-Column Horizontal Real CAD Explosion (Heroic 0.56m Close-Up Scale!)
+  [0.504,  0.00, 0.068,  0.56,  0.00, 0.062,  0.00,  -0.006, 0.000, 0.000,   0.05,  1.05,  0.00,  0.0, 1.0, 0.0],
+  [0.566,  0.00, 0.068,  0.56,  0.00, 0.062,  0.00,  -0.006, 0.000, 0.000,   0.05,  1.08,  0.00,  0.0, 1.0, 0.0],
 
   // ACT 06 [0.585..0.680]: Skincare Formulation Atelier Podium + Conforming Drip & Golden 3/4 Mist
   [0.586, -0.44, 0.090,  0.24,  0.00, 0.076,  0.00,   0.010, 0.014, 0.000,   0.02,  0.18,  0.00,  0.8, 0.0, 0.0],
@@ -1569,6 +1569,10 @@ function animate() {
   // ACT 5 TRUE 3D EXPLODED INTERNAL HARDWARE ARCHITECTURE
   // ==========================================================================
   const explodeU = smoothStepRange(state.s, 0.494, 0.514) * (1 - smoothStepRange(state.s, 0.560, 0.576));
+  if (explodeU > 0.01 && camera.aspect < 1.68) {
+    // Responsive horizontal fit guard for narrower (<16:10) viewports while keeping full heroic 0.56m scale on 16:9 / 21:9!
+    cz *= THREE.MathUtils.lerp(1.0, 1.68 / Math.max(0.85, camera.aspect), explodeU);
+  }
 
   // ==========================================================================
   // ACT 6 CHOREOGRAPHY: FRONT -> TURN REAR -> POP POD -> CONFORMING DRIP -> GOLDEN 3/4 MIST!
