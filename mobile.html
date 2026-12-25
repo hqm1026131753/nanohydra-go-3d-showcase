@@ -5,24 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>NanoHydra Go — Mobile 3D Interactive Showcase</title>
   <link rel="stylesheet" href="./mobile.css?v=m2_polish" />
-  <script>
-    (function () {
-      var loc = /^(127\.|localhost|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
-      var base = loc ? "./vendor/" : "https://gcore.jsdelivr.net/gh/hqm1026131753/nanohydra-go-3d-showcase@c6257c2/vendor/";
-      var im = document.createElement("script");
-      im.type = "importmap";
-      im.textContent = JSON.stringify({ imports: { "three": base + "three.module.js", "three/addons/": base + "addons/" } });
-      document.currentScript.after(im);
-      if (!loc) {
-        document.addEventListener("DOMContentLoaded", function () {
-          var a1 = document.getElementById("env-act1");
-          if (a1) {
-            a1.onerror = function () { a1.onerror = null; a1.src = "./assets/vanity_unified_act1.jpg?v=v13_glass"; };
-            a1.src = "https://gcore.jsdelivr.net/gh/hqm1026131753/nanohydra-go-3d-showcase@c6257c2/assets/vanity_unified_act1.jpg";
-          }
-        });
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/addons/"
       }
-    })();
+    }
   </script>
 </head>
 <body data-sku="pink" data-theme="vanity">

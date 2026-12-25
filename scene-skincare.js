@@ -2,15 +2,8 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 
-const IS_LOCAL_HOST = /^(127\.|localhost|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(window.location.hostname);
-const GCORE_CDN_BASE = "https://gcore.jsdelivr.net/gh/hqm1026131753/nanohydra-go-3d-showcase@c6257c2/";
-
 const sharedDraco = new DRACOLoader();
-sharedDraco.setDecoderPath(
-  IS_LOCAL_HOST
-    ? "./vendor/addons/libs/draco/gltf/"
-    : `${GCORE_CDN_BASE}vendor/addons/libs/draco/gltf/`
-);
+sharedDraco.setDecoderPath("./vendor/addons/libs/draco/gltf/");
 
 export function createDracoGltfLoader() {
   const loader = new GLTFLoader();
@@ -18,54 +11,11 @@ export function createDracoGltfLoader() {
   return loader;
 }
 
-/**
- * China-Friendly Multi-CDN Race GLB Loader:
- * - Localhost / LAN: loads directly from local server in milliseconds.
- * - Remote public web: races `gcore.jsdelivr.net` edge CDN against origin (`github.io`) and aborts the slower stream!
- */
 export function loadGltfFast(relPath, onProgress) {
   const loader = createDracoGltfLoader();
-  if (IS_LOCAL_HOST) {
-    return new Promise((resolve, reject) => {
-      loader.load(`./${relPath}`, resolve, onProgress, reject);
-    });
-  }
-
-  const cleanRel = relPath.split("?")[0].replace(/^\.\//, "");
-  const urls = [`./${relPath}`, `${GCORE_CDN_BASE}${cleanRel}`];
-  const controllers = urls.map(() => new AbortController());
-
-  const fetchCandidate = (url, idx) =>
-    fetch(url, { signal: controllers[idx].signal, mode: "cors" }).then((res) => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.arrayBuffer().then((buf) => ({ buf, idx }));
-    });
-
-  let fakeProg = 0.08;
-  const progTimer = onProgress
-    ? setInterval(() => {
-        fakeProg = Math.min(0.92, fakeProg + (0.94 - fakeProg) * 0.16);
-        onProgress({ loaded: fakeProg, total: 1 });
-      }, 180)
-    : null;
-
-  return Promise.any(urls.map((u, i) => fetchCandidate(u, i)))
-    .then(({ buf, idx }) => {
-      controllers.forEach((c, j) => {
-        if (j !== idx) c.abort();
-      });
-      if (progTimer) clearInterval(progTimer);
-      if (onProgress) onProgress({ loaded: 1, total: 1 });
-      return new Promise((resolve, reject) => {
-        loader.parse(buf, "./assets/", resolve, reject);
-      });
-    })
-    .catch((err) => {
-      if (progTimer) clearInterval(progTimer);
-      return new Promise((resolve, reject) => {
-        loader.load(`./${relPath}`, resolve, onProgress, reject);
-      });
-    });
+  return new Promise((resolve, reject) => {
+    loader.load(`./${relPath}`, resolve, onProgress, reject);
+  });
 }
 
 /**
