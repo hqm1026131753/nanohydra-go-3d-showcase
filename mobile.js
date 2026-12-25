@@ -123,8 +123,8 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(createSoftCosmeticStudioEnv(), 0.06).texture;
 scene.environmentIntensity = 0.54;
 
-const camera = new THREE.PerspectiveCamera(26, initRect.width / initRect.height, 0.01, 8);
-camera.position.set(0.0, 0.575, 0.068);
+const camera = new THREE.PerspectiveCamera(28, initRect.width / initRect.height, 0.01, 8);
+camera.position.set(0.0, 1.020, 0.125);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
@@ -455,7 +455,10 @@ const mistGeo = new THREE.BufferGeometry();
 const mistPos = new Float32Array(MIST_COUNT * 3);
 const mistVel = new Float32Array(MIST_COUNT * 3);
 const mistLife = new Float32Array(MIST_COUNT);
-for (let i = 0; i < MIST_COUNT; i++) mistLife[i] = -1;
+for (let i = 0; i < MIST_COUNT; i++) {
+  mistLife[i] = -1;
+  mistPos[i * 3 + 1] = -999;
+}
 mistGeo.setAttribute("position", new THREE.BufferAttribute(mistPos, 3));
 
 const spCan = document.createElement("canvas");
@@ -554,7 +557,7 @@ Promise.all([
   oled.loadModes().catch(() => null),
   new Promise((resolve, reject) => {
     new GLTFLoader().load(
-      "./assets/m/nanohydra_go_m.glb?v=m5",
+      "./assets/m/nanohydra_go_m.glb?v=m8",
       resolve,
       (ev) => {
         if (ev && ev.total) {
@@ -902,7 +905,7 @@ function syncClimateReadouts(tempNorm) {
 
 function drawClimateStabilityCurve(tempNorm, time) {
   if (!curveCtx) return;
-  const W = 320, H = 68;
+  const W = 320, H = 46;
   curveCtx.clearRect(0, 0, W, H);
 
   curveCtx.strokeStyle = "rgba(255,255,255,0.14)";
@@ -1094,40 +1097,40 @@ function smoothStepRange(x, a, b) {
   return t * t * (3 - 2 * t);
 }
 
-// Portrait-Calibrated Keyframes:
+// Portrait-Calibrated Keyframes (Matched 1:1 to Native 9:19.5 Cycles Renders & Oryzo Mobile Proportions!):
 // [s, fov, camX, camY, camZ, tgtX, tgtY, tgtZ, posX, posY, posZ, rotX, rotY, rotZ, shadowVis, centerLock, climateVis]
 const MOBILE_TIMELINE_KEYS = [
-  // ACT 01 [0.000..0.072]: Portrait-Diagonal Lying Pose on 0.575m Leather Vanity Tray (100% Exact 26° Cycles Registration!)
-  [0.000, 26.0,  0.000, 0.575, 0.068,  0.000, 0.010, 0.000,   0.0166, 0.0152, 0.052,  -1.36, 0.58, -0.28,  1.0, 0.0, 0.0],
-  [0.055, 31.0,  0.000, 0.450, 0.210,  0.000, 0.032, 0.000,   0.0080, 0.0120, 0.018,  -0.68, 1.65, -0.32,  0.0, 0.5, 0.0],
+  // ACT 01 [0.000..0.072]: Pulled-Back 1.02m Portrait Luxury Makeup Vanity (~22.5% Product Scale, All Cosmetics Visible!)
+  [0.000, 28.0,  0.000, 1.020, 0.125,  0.000, 0.010, 0.008,   0.0020, 0.0152, 0.010,  -1.36, 0.58, -0.28,  1.0, 0.0, 0.0],
+  [0.055, 31.0,  0.000, 0.580, 0.240,  0.000, 0.032, 0.004,   0.0010, 0.0120, 0.005,  -0.68, 1.65, -0.32,  0.0, 0.5, 0.0],
 
   // ACT 02 [0.092..0.212]: Solo Spotlight -> 360° Spin -> Exact (0, 0.044, 0.50) Pinhole-Locked 5-Finger Hand Composite at 38° Portrait FOV!
   [0.096, 35.0,  0.000, 0.0585, 0.48,  0.000, 0.0585, 0.000,  0.0000, 0.0020, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
   [0.148, 38.0,  0.000, 0.0440, 0.50,  0.000, 0.0440, 0.000, -0.0040, 0.0020, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
   [0.204, 38.0,  0.000, 0.0440, 0.50,  0.000, 0.0440, 0.000, -0.0040, 0.0020, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
 
-  // ACT 03 [0.226..0.376]: 29mm Slim Reticle -> Portrait Magnifier Portal -> Expands Full-Screen into Act 4 Vanity!
-  [0.226, 34.0, -0.500, 0.0585, 0.01,  0.000, 0.0585, 0.000,  0.0000, 0.0000, 0.000,   0.00, 0.00,  0.00,  0.0, 1.0, 0.0],
-  [0.264, 34.0, -0.480, 0.0585, 0.14,  0.000, 0.0585, 0.000,  0.0000, 0.0000, 0.000,   0.02, 0.34, -0.10,  0.0, 1.0, 0.0],
-  [0.374, 26.0, -0.340, 0.0780, 0.41, -0.030, 0.0400,-0.020, -0.0120, 0.0030,-0.016,   0.01, 0.28,  0.00,  1.0, 0.0, 0.0],
+  // ACT 03 [0.226..0.376]: Compact Pocket-Scale Inside Reticle (Zero Text Occlusion!) -> Expands Full-Screen into Act 4 Vanity!
+  [0.226, 34.0, -0.660, 0.0740, 0.22,  0.000, 0.0460, 0.000,  0.0000, 0.0120, 0.000,   0.18, 0.44, -0.36,  0.0, 1.0, 0.0],
+  [0.264, 34.0, -0.620, 0.0720, 0.28,  0.000, 0.0460, 0.000,  0.0000, 0.0120, 0.000,   0.14, 0.52, -0.28,  0.0, 1.0, 0.0],
+  [0.374, 32.0, -0.460, 0.1550, 0.79,  0.000, 0.0560, 0.000,  0.0000, 0.0030, 0.008,   0.01, 0.28,  0.00,  1.0, 0.0, 0.0],
 
-  // ACT 04 [0.380..0.490]: Standing Centered in Upper Half of Portrait Vanity + Smooth -10°C/+45°C Crossfade!
-  [0.382, 26.0, -0.340, 0.0780, 0.41, -0.030, 0.0400,-0.020, -0.0120, 0.0030,-0.016,   0.01, 0.28,  0.00,  1.0, 0.0, 0.0],
-  [0.408, 26.0, -0.340, 0.0780, 0.41, -0.030, 0.0400,-0.020, -0.0120, 0.0030,-0.016,   0.01, 0.28,  0.00,  1.0, 0.0, 0.0],
-  [0.436, 26.0, -0.340, 0.0780, 0.41, -0.030, 0.0400,-0.020, -0.0120, 0.0030,-0.016,   0.01, 0.28,  0.00,  1.0, 0.0, 1.0],
-  [0.484, 26.0, -0.340, 0.0780, 0.41, -0.030, 0.0400,-0.020, -0.0120, 0.0030,-0.016,   0.01, 0.28,  0.00,  1.0, 0.0, 1.0],
+  // ACT 04 [0.380..0.490]: Wide Portrait Vanity Room (~21% Product Scale -> Full Mirror, Cosmetics, Winter Ice & Summer Sunbeams!)
+  [0.382, 32.0, -0.460, 0.1550, 0.79,  0.000, 0.0560, 0.000,  0.0000, 0.0030, 0.008,   0.01, 0.28,  0.00,  1.0, 0.0, 0.0],
+  [0.408, 32.0, -0.460, 0.1550, 0.79,  0.000, 0.0560, 0.000,  0.0000, 0.0030, 0.008,   0.01, 0.28,  0.00,  1.0, 0.0, 0.0],
+  [0.436, 32.0, -0.460, 0.1550, 0.79,  0.000, 0.0560, 0.000,  0.0000, 0.0030, 0.008,   0.01, 0.28,  0.00,  1.0, 0.0, 1.0],
+  [0.484, 32.0, -0.460, 0.1550, 0.79,  0.000, 0.0560, 0.000,  0.0000, 0.0030, 0.008,   0.01, 0.28,  0.00,  1.0, 0.0, 1.0],
 
-  // ACT 05 [0.496..0.572]: Pure White Studio Isometric 7-Column Real CAD Explosion (100% Centered Inside 390px Portrait!)
-  [0.504, 38.0,  0.000, 0.0680, 0.98,  0.000, 0.0580, 0.000, -0.0110, 0.0000, 0.000,   0.10, 0.62,  0.00,  0.0, 1.0, 0.0],
-  [0.566, 38.0,  0.000, 0.0680, 0.98,  0.000, 0.0580, 0.000, -0.0110, 0.0000, 0.000,   0.10, 0.65,  0.00,  0.0, 1.0, 0.0],
+  // ACT 05 [0.496..0.572]: Portrait Diagonal-Vertical 3D Isometric CAD Cascade (100% Inside Center Stage!)
+  [0.504, 38.0,  0.000, 0.0680, 0.92,  0.000, 0.0560, 0.000,  0.0000, 0.0080, 0.000,   0.15, 0.62,  0.00,  0.0, 1.0, 0.0],
+  [0.566, 38.0,  0.000, 0.0680, 0.92,  0.000, 0.0560, 0.000,  0.0000, 0.0080, 0.000,   0.15, 0.66,  0.00,  0.0, 1.0, 0.0],
 
   // ACT 06 [0.585..0.680]: Skincare Formulation Atelier Podium + Top Pop + Conforming Drip + Golden 3/4 Mist
   [0.586, 29.0, -0.440, 0.0900, 0.26,  0.000, 0.0720, 0.000,  0.0040, 0.0140, 0.000,   0.02, 0.18,  0.00,  0.8, 0.0, 0.0],
   [0.678, 29.0, -0.440, 0.0900, 0.26,  0.000, 0.0720, 0.000,  0.0040, 0.0140, 0.000,   0.02, 0.18,  0.00,  0.8, 0.0, 0.0],
 
-  // ACT 07 [0.702..0.758]: 45° Macro Skincare Vanity Return (Portrait-Diagonal Grounded on Leather Tray!)
-  [0.704, 26.0, -0.100, 0.4400, 0.36,  0.018, 0.0100, 0.006,  0.0340, 0.0152, 0.056,  -1.36, 0.62, -0.28,  1.0, 0.0, 0.0],
-  [0.754, 26.0, -0.100, 0.4400, 0.36,  0.018, 0.0100, 0.006,  0.0340, 0.0152, 0.056,  -1.36, 0.65, -0.28,  1.0, 0.0, 0.0],
+  // ACT 07 [0.702..0.758]: 45° Skincare Vanity Return (Matched 1:1 to Native 9:19.5 Portrait Render!)
+  [0.704, 28.0, -0.140, 0.6400, 0.54,  0.000, 0.0120, 0.008,  0.0020, 0.0152, 0.010,  -1.36, 0.62, -0.28,  1.0, 0.0, 0.0],
+  [0.754, 28.0, -0.140, 0.6400, 0.54,  0.000, 0.0120, 0.008,  0.0020, 0.0152, 0.010,  -1.36, 0.65, -0.28,  1.0, 0.0, 0.0],
 
   // ACT 08 [0.780..0.862]: Three Bespoke Campaign Posters
   [0.785, 34.0,  0.000, 0.0585, 0.58,  0.000, 0.0585, 0.000,  0.0000, 0.0000, 0.000,   0.08, 0.42, -0.24,  0.0, 1.0, 0.0],
@@ -1222,6 +1225,19 @@ function updateFeaturesChoreography(s, elapsed) {
   }
 
   const fPos = smoothStepRange(s, 0.418, 0.446);
+  const fTopPill = document.getElementById("features-top-pill");
+  const fPillIcon = document.getElementById("features-pill-icon");
+  const fPillText = document.getElementById("features-pill-text");
+  if (fTopPill) fTopPill.style.opacity = `${vis}`;
+  if (fPillIcon && fPillText) {
+    if (fPos < 0.5) {
+      fPillIcon.textContent = "◎";
+      fPillText.textContent = "ZERO-DROPLET 3.8μm ATOMIZATION";
+    } else {
+      fPillIcon.textContent = state.climateTemp >= 0.5 ? "☀" : "❄";
+      fPillText.textContent = "−10°C WINTER TO +45°C SUMMER LOCK";
+    }
+  }
   for (let k = 0; k < 2; k++) {
     const delta = k - fPos;
     const absD = Math.abs(delta);
@@ -1310,24 +1326,13 @@ function updateStageDom(s, elapsed) {
     state.userToggledMistInHand = false;
   }
 
-  // Act 3 Portrait Magnifier Portal -> Expands Full-Screen into Act 4!
-  const zoomBackdrop = document.getElementById("portable-giant-backdrop");
-  const zoomWord = document.getElementById("portable-zoom-word");
-
+  // Act 3 Oryzo-Style Zero-Occlusion Portrait Stack -> Expands Full-Screen into Act 4!
   if (activeKey === "portable") {
     const sb = getShellBounds();
-    const zoomIn = smoothStepRange(s, 0.228, 0.264);
+    const zoomIn = smoothStepRange(s, 0.226, 0.264);
     const galEnter = smoothStepRange(s, 0.266, 0.282);
     const portalExpand = smoothStepRange(s, 0.344, 0.372);
     const portalFadeOut = 1 - smoothStepRange(s, 0.364, 0.384);
-
-    if (zoomBackdrop && zoomWord) {
-      const zAlpha = smoothStepRange(s, 0.226, 0.238) * (1 - smoothStepRange(s, 0.265, 0.278));
-      const zScale = 0.32 + zoomIn * 0.85 + galEnter * 0.20;
-      zoomBackdrop.style.opacity = `${zAlpha}`;
-      zoomWord.style.transform = `scale(${zScale.toFixed(3)})`;
-      zoomWord.style.filter = `blur(${(galEnter * 6).toFixed(1)}px)`;
-    }
 
     const dBox = document.getElementById("portable-dashed-box");
     const ret = document.getElementById("portable-reticle");
@@ -1335,23 +1340,25 @@ function updateStageDom(s, elapsed) {
     const zoomTrack = document.getElementById("filmstrip-zoom-track");
     const bridgeBanner = document.getElementById("bridge-card-banner");
     const pCopy = document.getElementById("portable-copy");
-    const pSub = document.getElementById("portable-settled-sub");
+    const pBottomStory = document.getElementById("portable-bottom-story");
+    const pZoomWord = document.getElementById("portable-sub-zoom");
     const pPrompt = document.getElementById("portable-scroll-prompt");
     const dot = document.getElementById("cad-orbit-dot");
 
     const basePortalW = Math.min(340, sb.width * 0.84);
-    const basePortalH = Math.min(510, sb.height * 0.57);
-    const curW = THREE.MathUtils.lerp(THREE.MathUtils.lerp(250, basePortalW, galEnter), sb.width, portalExpand);
-    const curH = THREE.MathUtils.lerp(THREE.MathUtils.lerp(250, basePortalH, galEnter), sb.height, portalExpand);
+    const basePortalH = Math.min(480, sb.height * 0.54);
+    const curW = THREE.MathUtils.lerp(THREE.MathUtils.lerp(256, basePortalW, galEnter), sb.width, portalExpand);
+    const curH = THREE.MathUtils.lerp(THREE.MathUtils.lerp(256, basePortalH, galEnter), sb.height, portalExpand);
     const curPad = THREE.MathUtils.lerp(5, 0, portalExpand);
     const curRad = THREE.MathUtils.lerp(16, 0, portalExpand);
+    const curTopPct = THREE.MathUtils.lerp(THREE.MathUtils.lerp(45.5, 49.0, galEnter), 50.0, portalExpand);
 
     if (dBox) {
       dBox.style.width = `${curW.toFixed(1)}px`;
       dBox.style.height = `${curH.toFixed(1)}px`;
       dBox.style.padding = `${curPad.toFixed(1)}px`;
       dBox.style.borderRadius = `${curRad.toFixed(1)}px`;
-      dBox.style.top = `${THREE.MathUtils.lerp(52, 50, portalExpand).toFixed(1)}%`;
+      dBox.style.top = `${curTopPct.toFixed(2)}%`;
       dBox.style.borderColor = `rgba(250, 241, 236, ${(0.52 * (1 - portalExpand)).toFixed(2)})`;
       dBox.style.opacity = `${portalFadeOut}`;
     }
@@ -1362,8 +1369,16 @@ function updateStageDom(s, elapsed) {
       innerClip.style.borderRadius = `${Math.max(0, curRad - 4).toFixed(1)}px`;
     }
     if (pCopy) pCopy.style.opacity = `${1 - portalExpand}`;
+    if (pBottomStory) {
+      const storyAlpha = 1 - galEnter;
+      pBottomStory.style.opacity = `${storyAlpha}`;
+      pBottomStory.style.transform = `translateY(${(galEnter * 18).toFixed(1)}px)`;
+    }
+    if (pZoomWord) {
+      const wScale = 0.90 + zoomIn * 0.10;
+      pZoomWord.style.transform = `scale(${wScale.toFixed(3)})`;
+    }
     if (pPrompt) pPrompt.style.opacity = `${0.85 * (1 - portalExpand)}`;
-    if (pSub) pSub.classList.toggle("visible", galEnter > 0.45 && portalExpand < 0.5);
     if (bridgeBanner) bridgeBanner.style.opacity = `${Math.max(0, 1 - portalExpand * 1.6)}`;
 
     if (galEnter > 0.02 && zoomTrack) {
@@ -1376,8 +1391,6 @@ function updateStageDom(s, elapsed) {
       const steps = cards.length - 1;
       zoomTrack.style.transform = `translateX(${(-stripU * steps * cardW).toFixed(1)}px)`;
     }
-  } else if (zoomBackdrop) {
-    zoomBackdrop.style.opacity = "0";
   }
 
   // Act 4 Features
@@ -1469,7 +1482,7 @@ function animate() {
   // Act 5 CAD Explosion + Zoom-on-Module Focus
   const explodeU = smoothStepRange(state.s, 0.494, 0.514) * (1 - smoothStepRange(state.s, 0.560, 0.576));
   if (explodeU > 0.01 && state.bpFocusModule >= 0) {
-    cz = THREE.MathUtils.lerp(cz, 0.64, explodeU);
+    cz = THREE.MathUtils.lerp(cz, 0.72, explodeU);
   }
 
   // Act 6 Refill Choreography (Calibrated for Portrait Center Window!)

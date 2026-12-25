@@ -383,12 +383,19 @@ export class ExplodedHardwareRig {
 
     // Outer shell parts from nanohydra_go.glb that participate in Fig-3 horizontal explosion:
     // Note: Side_Panel_B, Pod_Group, Bottom_Plate, and Internal_Core hide when exploded so their high-detail real CAD counterparts show!
-    const SHELL_OFFSETS = {
-      Nozzle_Steel:      { delta: new THREE.Vector3(-0.042,  0.010,  0.000), mod: 3 },
-      Nozzle_Cone_Bezel: { delta: new THREE.Vector3(-0.032,  0.008,  0.000), mod: 3 },
-      Mode_Button_O:     { delta: new THREE.Vector3(-0.036,  0.000,  0.000), mod: 3 },
-      Side_Panel_A:      { delta: new THREE.Vector3( 0.000,  0.002,  0.168), mod: 0 },
-    };
+    const SHELL_OFFSETS = mobileLite
+      ? {
+          Nozzle_Steel:      { delta: new THREE.Vector3(-0.048,  0.014,  0.000), mod: 3 },
+          Nozzle_Cone_Bezel: { delta: new THREE.Vector3(-0.036,  0.010,  0.000), mod: 3 },
+          Mode_Button_O:     { delta: new THREE.Vector3(-0.040,  0.000,  0.000), mod: 3 },
+          Side_Panel_A:      { delta: new THREE.Vector3(-0.004, -0.114,  0.104), mod: 0 },
+        }
+      : {
+          Nozzle_Steel:      { delta: new THREE.Vector3(-0.042,  0.010,  0.000), mod: 3 },
+          Nozzle_Cone_Bezel: { delta: new THREE.Vector3(-0.032,  0.008,  0.000), mod: 3 },
+          Mode_Button_O:     { delta: new THREE.Vector3(-0.036,  0.000,  0.000), mod: 3 },
+          Side_Panel_A:      { delta: new THREE.Vector3( 0.000,  0.002,  0.168), mod: 0 },
+        };
 
     const HIDE_NAMES = new Set(["Internal_Core", "Side_Panel_B", "Pod_Group", "Bottom_Plate"]);
 
@@ -420,7 +427,9 @@ export class ExplodedHardwareRig {
     const shTex = new THREE.CanvasTexture(shCan);
 
     this.floorShadowGroup = new THREE.Group();
-    this.internalGroup.add(this.floorShadowGroup);
+    if (!mobileLite) {
+      this.internalGroup.add(this.floorShadowGroup);
+    }
     this.floorShadowMats = [];
 
     const colZ = [-0.184, -0.125, -0.068, 0.000, 0.065, 0.118, 0.168];
@@ -493,26 +502,48 @@ export class ExplodedHardwareRig {
       metalness: 0.02,
     });
 
-    const CAD_OFFSETS = {
-      CAD_Cover_Left:            { delta: new THREE.Vector3( 0.000, -0.004, -0.184), rotX: 0.00, mod: 0, useSatin: true },
-      CAD_Bracket_Clear_L:       { delta: new THREE.Vector3( 0.000, -0.002, -0.125), rotX: 0.00, mod: 2, mat: clearPcMat },
-      CAD_Motor_L_Steel:         { delta: new THREE.Vector3( 0.004,  0.004, -0.068), rotX: 0.00, mod: 1, mat: brushedSteelMat },
-      CAD_Motor_L_Rotor:         { delta: new THREE.Vector3( 0.004,  0.004, -0.068), rotX: 0.00, mod: 1, mat: rotorIronMat },
-      CAD_Motor_L_Copper:        { delta: new THREE.Vector3( 0.004,  0.004, -0.068), rotX: 0.00, mod: 1, mat: copperCoilMat },
+    const CAD_OFFSETS = this.mobileLite
+      ? {
+          // Portrait 9:19.5 Diagonal-Vertical 3D Isometric Cascade (All 7 Layers Cleanly Separated & Inside Center Stage!)
+          CAD_Cover_Left:            { delta: new THREE.Vector3( 0.006,  0.116, -0.106), rotX: 0.00, mod: 0, useSatin: true },
+          CAD_Bracket_Clear_L:       { delta: new THREE.Vector3( 0.004,  0.078, -0.070), rotX: 0.00, mod: 2, mat: clearPcMat },
+          CAD_Motor_L_Steel:         { delta: new THREE.Vector3( 0.006,  0.040, -0.038), rotX: 0.00, mod: 1, mat: brushedSteelMat },
+          CAD_Motor_L_Rotor:         { delta: new THREE.Vector3( 0.006,  0.040, -0.038), rotX: 0.00, mod: 1, mat: rotorIronMat },
+          CAD_Motor_L_Copper:        { delta: new THREE.Vector3( 0.006,  0.040, -0.038), rotX: 0.00, mod: 1, mat: copperCoilMat },
 
-      CAD_Center_Upper_Block:    { delta: new THREE.Vector3( 0.000,  0.000,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
-      CAD_Center_Clear_Manifold: { delta: new THREE.Vector3( 0.000,  0.000,  0.000), rotX: 0.00, mod: 2, mat: clearPcMat },
-      CAD_Nozzle_Stem:           { delta: new THREE.Vector3(-0.020,  0.004,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
-      CAD_Button_Spacer:         { delta: new THREE.Vector3(-0.019,  0.000,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
-      CAD_Clear_Pod:             { delta: new THREE.Vector3( 0.004,  0.042,  0.000), rotX: 0.00, mod: 2, mat: clearPcMat },
-      CAD_Bottom_Snap_Plate:     { delta: new THREE.Vector3( 0.000, -0.022,  0.000), rotX: 0.22, mod: 0, useSatin: true },
-      CAD_Electrode_Tab:         { delta: new THREE.Vector3( 0.008, -0.004,  0.029), rotX: 0.00, mod: 1, mat: whiteTabMat },
+          CAD_Center_Upper_Block:    { delta: new THREE.Vector3( 0.000,  0.000,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
+          CAD_Center_Clear_Manifold: { delta: new THREE.Vector3( 0.000,  0.000,  0.000), rotX: 0.00, mod: 2, mat: clearPcMat },
+          CAD_Nozzle_Stem:           { delta: new THREE.Vector3(-0.022,  0.006,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
+          CAD_Button_Spacer:         { delta: new THREE.Vector3(-0.020,  0.000,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
+          CAD_Clear_Pod:             { delta: new THREE.Vector3( 0.004,  0.044,  0.000), rotX: 0.00, mod: 2, mat: clearPcMat },
+          CAD_Bottom_Snap_Plate:     { delta: new THREE.Vector3( 0.000, -0.024,  0.000), rotX: 0.22, mod: 0, useSatin: true },
+          CAD_Electrode_Tab:         { delta: new THREE.Vector3( 0.008, -0.004,  0.020), rotX: 0.00, mod: 1, mat: whiteTabMat },
 
-      CAD_Motor_R_Steel:         { delta: new THREE.Vector3(-0.010,  0.008,  0.065), rotX: 0.00, mod: 1, mat: brushedSteelMat },
-      CAD_Motor_R_Rotor:         { delta: new THREE.Vector3(-0.010,  0.008,  0.065), rotX: 0.00, mod: 1, mat: rotorIronMat },
-      CAD_Motor_R_Copper:        { delta: new THREE.Vector3(-0.010,  0.008,  0.065), rotX: 0.00, mod: 1, mat: copperCoilMat },
-      CAD_Bracket_Clear_R:       { delta: new THREE.Vector3( 0.000,  0.002,  0.118), rotX: 0.00, mod: 2, mat: clearPcMat },
-    };
+          CAD_Motor_R_Steel:         { delta: new THREE.Vector3(-0.008, -0.038,  0.038), rotX: 0.00, mod: 1, mat: brushedSteelMat },
+          CAD_Motor_R_Rotor:         { delta: new THREE.Vector3(-0.008, -0.038,  0.038), rotX: 0.00, mod: 1, mat: rotorIronMat },
+          CAD_Motor_R_Copper:        { delta: new THREE.Vector3(-0.008, -0.038,  0.038), rotX: 0.00, mod: 1, mat: copperCoilMat },
+          CAD_Bracket_Clear_R:       { delta: new THREE.Vector3(-0.002, -0.076,  0.070), rotX: 0.00, mod: 2, mat: clearPcMat },
+        }
+      : {
+          CAD_Cover_Left:            { delta: new THREE.Vector3( 0.000, -0.004, -0.184), rotX: 0.00, mod: 0, useSatin: true },
+          CAD_Bracket_Clear_L:       { delta: new THREE.Vector3( 0.000, -0.002, -0.125), rotX: 0.00, mod: 2, mat: clearPcMat },
+          CAD_Motor_L_Steel:         { delta: new THREE.Vector3( 0.004,  0.004, -0.068), rotX: 0.00, mod: 1, mat: brushedSteelMat },
+          CAD_Motor_L_Rotor:         { delta: new THREE.Vector3( 0.004,  0.004, -0.068), rotX: 0.00, mod: 1, mat: rotorIronMat },
+          CAD_Motor_L_Copper:        { delta: new THREE.Vector3( 0.004,  0.004, -0.068), rotX: 0.00, mod: 1, mat: copperCoilMat },
+
+          CAD_Center_Upper_Block:    { delta: new THREE.Vector3( 0.000,  0.000,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
+          CAD_Center_Clear_Manifold: { delta: new THREE.Vector3( 0.000,  0.000,  0.000), rotX: 0.00, mod: 2, mat: clearPcMat },
+          CAD_Nozzle_Stem:           { delta: new THREE.Vector3(-0.020,  0.004,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
+          CAD_Button_Spacer:         { delta: new THREE.Vector3(-0.019,  0.000,  0.000), rotX: 0.00, mod: 3, mat: brushedSteelMat },
+          CAD_Clear_Pod:             { delta: new THREE.Vector3( 0.004,  0.042,  0.000), rotX: 0.00, mod: 2, mat: clearPcMat },
+          CAD_Bottom_Snap_Plate:     { delta: new THREE.Vector3( 0.000, -0.022,  0.000), rotX: 0.22, mod: 0, useSatin: true },
+          CAD_Electrode_Tab:         { delta: new THREE.Vector3( 0.008, -0.004,  0.029), rotX: 0.00, mod: 1, mat: whiteTabMat },
+
+          CAD_Motor_R_Steel:         { delta: new THREE.Vector3(-0.010,  0.008,  0.065), rotX: 0.00, mod: 1, mat: brushedSteelMat },
+          CAD_Motor_R_Rotor:         { delta: new THREE.Vector3(-0.010,  0.008,  0.065), rotX: 0.00, mod: 1, mat: rotorIronMat },
+          CAD_Motor_R_Copper:        { delta: new THREE.Vector3(-0.010,  0.008,  0.065), rotX: 0.00, mod: 1, mat: copperCoilMat },
+          CAD_Bracket_Clear_R:       { delta: new THREE.Vector3( 0.000,  0.002,  0.118), rotX: 0.00, mod: 2, mat: clearPcMat },
+        };
 
     const loadPromise = this.mobileLite
       ? new Promise((resolve, reject) => {
