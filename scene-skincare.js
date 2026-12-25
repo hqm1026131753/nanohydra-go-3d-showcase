@@ -234,17 +234,15 @@ export class HandRig3D {
       return t;
     };
 
-    const backTex  = loadHandLayer("./assets/hand_png_back.png?v=v6_fix2");
-    const frontTex = loadHandLayer("./assets/hand_png_front.png?v=v6_fix2");
+    const backTex  = loadHandLayer("./assets/hand_png_back.png?v=v7_perfect");
+    const frontTex = loadHandLayer("./assets/hand_png_front.png?v=v7_perfect");
 
-    // Calibrated z=0 reference dimensions (`811 x 1800` extended wrist cuff, snug fit against index pad & thumb):
-    // W0 = 0.0964m, H0 = 0.2140m, world center = (+0.00445, +0.0155, 0) -> relative to pivot (0, 0.044, 0) = (+0.00445, -0.0285, 0)
-    // Back layer sits physically behind the 3D product at z = -0.048m (`kBack = (0.50 + 0.048) / 0.50 = 1.096`) with `depthTest: true`
-    // so hardware Z-buffer 100% occludes the back palm behind the opaque 3D model!
-    const W0 = 0.0964;
-    const H0 = 0.2140;
-    const relX = 0.00445;
-    const relY = -0.0285;
+    // Calibrated z=0 reference dimensions for right-and-bottom padded 1501x2380 master (`1126x1785` Lanczos, zero right wrist clip & 6px edge-decontaminated!):
+    // W0 = 0.13774m, H0 = 0.21841m, relX = +0.02165, relY = -0.02420 (seats curled fingers directly against 3D bottom plate!)
+    const W0 = 0.13774;
+    const H0 = 0.21841;
+    const relX = 0.02165;
+    const relY = -0.02420;
     const zBack = -0.048;
     const kBack = (0.50 - zBack) / 0.50; // 1.096 exact perspective compensation!
 
