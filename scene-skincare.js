@@ -234,19 +234,20 @@ export class HandRig3D {
       return t;
     };
 
-    const backTex  = loadHandLayer("./assets/hand_png_back.png?v=v7_perfect");
-    const frontTex = loadHandLayer("./assets/hand_png_front.png?v=v7_perfect");
+    const backTex  = loadHandLayer("./assets/hand_png_back.png?v=v9_solid");
+    const frontTex = loadHandLayer("./assets/hand_png_front.png?v=v9_solid");
 
-    // Calibrated z=0 reference dimensions for right-and-bottom padded 1501x2380 master (`1126x1785` Lanczos, zero right wrist clip & 6px edge-decontaminated!):
-    // W0 = 0.13774m, H0 = 0.21841m, relX = +0.02165, relY = -0.02420 (seats curled fingers directly against 3D bottom plate!)
+    // Complete 5-finger decontaminated master (`1126x1785`):
+    // `backMesh` sits behind the 3D product at z = -0.048m (`depthTest: true` so the 3D product naturally occludes the inner palm & middle finger!),
+    // while `frontMesh` wraps ONLY the thumb & index fingertip smoothly in front of the 3D product (`z = 0.0`).
     const W0 = 0.13774;
     const H0 = 0.21841;
-    const relX = 0.02165;
-    const relY = -0.02420;
-    const zBack = -0.048;
-    const kBack = (0.50 - zBack) / 0.50; // 1.096 exact perspective compensation!
+    this.relX = 0.02165;
+    this.relY = -0.02420;
+    this.zBack = -0.048;
+    this.kBack = (0.50 - this.zBack) / 0.50; // 1.096 exact perspective ray-lock factor!
 
-    const backGeo  = new THREE.PlaneGeometry(W0 * kBack, H0 * kBack);
+    const backGeo  = new THREE.PlaneGeometry(W0 * this.kBack, H0 * this.kBack);
     const frontGeo = new THREE.PlaneGeometry(W0, H0);
     const tint = new THREE.Color(0xf8efe9);
 
@@ -260,7 +261,7 @@ export class HandRig3D {
       toneMapped: false,
     });
     this.backMesh = new THREE.Mesh(backGeo, this.backMat);
-    this.backMesh.position.set(relX * kBack, relY * kBack, zBack);
+    this.backMesh.position.set(this.relX * this.kBack, this.relY * this.kBack, this.zBack);
     this.backMesh.renderOrder = -10;
     this.backMesh.frustumCulled = false;
     this.pivot.add(this.backMesh);
@@ -275,7 +276,7 @@ export class HandRig3D {
       toneMapped: false,
     });
     this.frontMesh = new THREE.Mesh(frontGeo, this.frontMat);
-    this.frontMesh.position.set(relX, relY, 0.0);
+    this.frontMesh.position.set(this.relX, this.relY, 0.0);
     this.frontMesh.renderOrder = 12;
     this.frontMesh.frustumCulled = false;
     this.pivot.add(this.frontMesh);
@@ -288,28 +289,30 @@ export class HandRig3D {
   }
 
   update(blend, hoverX = 0, hoverY = 0) {
-    if (blend <= 0.008) {
+    if (blend <= 0.002) {
       this.root.visible = false;
       return;
     }
     this.root.visible = true;
     const ease = blend * blend * (3 - 2 * blend);
-    const alpha = Math.min(1.0, ease * 1.12);
 
-    this.backMat.opacity = alpha;
-    this.frontMat.opacity = alpha;
+    // 100% solid opaque real hand throughout rise & exit (NO ghostly translucency — pure physical occlusion with 3D product!):
+    // At ease = 0, `riseY = -0.188m` places the highest index fingertip completely below the bottom viewport edge (`y < -0.08m`).
+    this.backMat.opacity = 1.0;
+    this.frontMat.opacity = 1.0;
 
-    // Smooth natural upward entrance from below viewport + synchronized mouse micro-hover locked 1:1 with 3D product!
-    const riseX = (1 - ease) * 0.012;
-    const riseY = -(1 - ease) * 0.168;
-    const riseRoll = (1 - ease) * 0.085;
+    const riseX = (1 - ease) * 0.010;
+    const riseY = -(1 - ease) * 0.188;
+    const riseRoll = (1 - ease) * 0.065;
 
-    this.pivot.position.set(
-      riseX + hoverX,
-      0.044 + riseY + hoverY,
-      0.0
-    );
-    this.pivot.rotation.set(0, 0, riseRoll);
+    const dx = this.relX + riseX + hoverX;
+    const dy = this.relY + riseY + hoverY;
+
+    this.frontMesh.position.set(dx, dy, 0.0);
+    this.frontMesh.rotation.set(0, 0, riseRoll);
+
+    this.backMesh.position.set(dx * this.kBack, dy * this.kBack, this.zBack);
+    this.backMesh.rotation.set(0, 0, riseRoll);
   }
 }
 

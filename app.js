@@ -9,7 +9,7 @@ import {
   HandRig3D,
   ExplodedHardwareRig,
   RefillSequenceRig,
-} from "./scene-skincare.js?v=v7_perfect";
+} from "./scene-skincare.js?v=v9_solid";
 
 // ============================================================================
 // 0. CAD BLUEPRINT PRELOADER
@@ -1366,8 +1366,8 @@ function updateStageDom(s, elapsed) {
   // --------------------------------------------------------------------------
   // ACT 2: CENTERED SOLO 3D PRODUCT -> 360° SPIN -> REAL 3D HAND CATCH!
   // --------------------------------------------------------------------------
-  const handIn = smoothStepRange(s, 0.132, 0.152);
-  const handOut = 1 - smoothStepRange(s, 0.198, 0.214);
+  const handIn = smoothStepRange(s, 0.128, 0.156);
+  const handOut = 1 - smoothStepRange(s, 0.196, 0.214);
   state.handBlend = activeKey === "ai" ? handIn * handOut : 0;
 
   const isAiB = activeKey === "ai" && s >= 0.142;
