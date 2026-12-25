@@ -234,8 +234,8 @@ export class HandRig3D {
       return t;
     };
 
-    const backTex  = loadHandLayer("./assets/hand_png_back.png?v=v9_solid");
-    const frontTex = loadHandLayer("./assets/hand_png_front.png?v=v9_solid");
+    const backTex  = loadHandLayer("./assets/hand_png_back.png?v=v10_fingerfix");
+    const frontTex = loadHandLayer("./assets/hand_png_front.png?v=v10_fingerfix");
 
     // Complete 5-finger decontaminated master (`1126x1785`):
     // `backMesh` sits behind the 3D product at z = -0.048m (`depthTest: true` so the 3D product naturally occludes the inner palm & middle finger!),

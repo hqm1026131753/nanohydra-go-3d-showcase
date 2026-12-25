@@ -9,7 +9,7 @@ import {
   HandRig3D,
   ExplodedHardwareRig,
   RefillSequenceRig,
-} from "./scene-skincare.js?v=v9_solid";
+} from "./scene-skincare.js?v=v10_fingerfix";
 
 // ============================================================================
 // 0. CAD BLUEPRINT PRELOADER
