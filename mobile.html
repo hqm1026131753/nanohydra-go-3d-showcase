@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>NanoHydra Go — Mobile 3D Interactive Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./mobile.css?v=m2_polish" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body data-sku="pink" data-theme="vanity">
+
+  <!-- Desktop-Browser Companion Bar (Automatically hidden on real mobile screens <= 560px) -->
+  <div class="desktop-preview-bar" id="desktop-preview-bar">
+    <div class="dpb-left">
+      <span class="dpb-dot"></span>
+      <span>NanoHydra Go · Mobile Edition Preview (9:19.5)</span>
+    </div>
+    <div class="dpb-right">
+      <span class="dpb-hint">滚轮滑动浏览九幕交互</span>
+      <a class="dpb-link" href="http://127.0.0.1:8765/" target="_blank" rel="noopener">打开桌面版 ↗</a>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- FIXED PORTRAIT MOBILE VIEWPORT SHELL (100vw×100dvh on Phone, 412×892 on PC) -->
+  <!-- ==================================================================== -->
+  <div id="m-shell">
+    <!-- Subtle Dynamic Island notch when previewed in desktop phone frame -->
+    <div class="m-frame-notch" aria-hidden="true"></div>
+
+    <!-- 0. CAD BLUEPRINT PRELOADER -->
+    <div id="preloader">
+      <div class="preloader-ring-box">
+        <canvas id="preloader-canvas" width="240" height="240"></canvas>
+        <img src="./assets/media/brand_go_wordmark.png" alt="GO" class="preloader-mark" />
+      </div>
+      <div class="preloader-status">
+        <span>[ NanoHydra · Go Mobile ]</span>
+        <span id="preloader-pct">000%</span>
+      </div>
+    </div>
+
+    <!-- 1. CAMERA-REGISTERED BLENDER CYCLES ENVIRONMENT BACKDROP STAGE -->
+    <div id="cycles-env-stage" aria-hidden="true">
+      <div id="studio-warm-void"></div>
+      <div id="finale-top-spotlight"></div>
+      <div id="cad-white-stage"></div>
+
+      <img id="env-act1" class="c-env-plate" src="./assets/vanity_unified_act1.jpg?v=v13_glass" alt="" />
+      <img id="env-act4-day" class="c-env-plate" src="./assets/vanity_unified_act4_day.jpg?v=v3" alt="" />
+      <img id="env-act4-hot" class="c-env-plate" src="./assets/vanity_unified_act4_hot45.jpg?v=v3" alt="" />
+      <img id="env-act4-cold" class="c-env-plate" src="./assets/vanity_unified_act4_cold10.jpg?v=v3" alt="" />
+      <img id="env-act6" class="c-env-plate" src="./assets/vanity_unified_act6_atelier.jpg?v=v3" alt="" />
+      <img id="env-act7" class="c-env-plate" src="./assets/vanity_unified_act7_macro.jpg?v=v3" alt="" />
+    </div>
+
+    <!-- 2. ACT 3 ZOOM WORD + PERSISTENT WEBGL 3D CANVAS + IRIDESCENT AURA -->
+    <div id="portable-giant-backdrop" aria-hidden="true">
+      <div id="portable-zoom-word">everywhere</div>
+    </div>
+
+    <div id="webgl-wrap">
+      <canvas id="webgl-canvas"></canvas>
+    </div>
+
+    <div id="ai-iridescent-border" aria-hidden="true"></div>
+    <div id="botanical-shadow-overlay" aria-hidden="true"></div>
+
+    <!-- 3. PERSISTENT MOBILE HEADER, DRAWER & RIGHT SCROLL PROGRESS -->
+    <header class="m-header" id="m-header">
+      <a href="#top" class="m-logo" id="m-logo" data-jump-s="0">
+        <span class="m-logo-dot"></span>
+        <span class="m-logo-brand">NanoHydra</span><span class="m-logo-pill">Go</span>
+      </a>
+
+      <div class="m-header-actions">
+        <div class="m-mini-sku-pill" id="m-top-sku-pill">
+          <button class="m-sku-dot-btn active" data-sku-btn="pink" type="button" aria-label="Sakura Blush"><i class="sw-pink"></i></button>
+          <button class="m-sku-dot-btn" data-sku-btn="white" type="button" aria-label="Ivory Oatmeal"><i class="sw-white"></i></button>
+        </div>
+        <button class="m-menu-btn" id="btn-m-menu" type="button" aria-label="Open Navigation">MENU</button>
+      </div>
+    </header>
+
+    <!-- Slide-Down Frosted Glass Quick-Jump Menu -->
+    <div class="m-nav-sheet" id="m-nav-sheet" aria-hidden="true">
+      <div class="mns-card">
+        <div class="mns-top">
+          <span>CHAPTER NAVIGATION</span>
+          <button type="button" id="btn-m-menu-close" class="mns-close">✕</button>
+        </div>
+        <div class="mns-links">
+          <button type="button" data-jump-s="0.000"><span>01</span> Morning Vanity Intro</button>
+          <button type="button" data-jump-s="0.155"><span>02</span> Powered by AI · Handheld Mist</button>
+          <button type="button" data-jump-s="0.295"><span>03</span> Pocket Portability Portal</button>
+          <button type="button" data-jump-s="0.415"><span>04</span> −10°C to +45°C Climate Lock</button>
+          <button type="button" data-jump-s="0.525"><span>05</span> 7-Layer Real CAD Architecture</button>
+          <button type="button" data-jump-s="0.620"><span>06</span> Top-Press Pod &amp; Solvent Drip</button>
+          <button type="button" data-jump-s="0.725"><span>07</span> Skincare Ritual Return</button>
+          <button type="button" data-jump-s="0.815"><span>08</span> Breakthrough Posters</button>
+          <button type="button" data-jump-s="0.905"><span>09</span> Reviews, Editions &amp; Tech Specs</button>
+        </div>
+        <div class="mns-foot">
+          <button type="button" id="btn-m-sfx" class="mns-chip">♪ SFX ON</button>
+          <button type="button" id="btn-m-film" class="mns-chip is-accent">▶ 4K LAUNCH FILM</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="m-scroll-track" aria-hidden="true">
+      <div id="m-scroll-fill"></div>
+    </div>
+
+    <div id="telemetry-toast" aria-live="polite"></div>
+
+    <!-- 4. FULL-SCREEN MOBILE VIDEO OVERLAY -->
+    <div id="video-overlay" role="dialog" aria-modal="true" aria-label="Launch Film">
+      <div class="video-modal-frame">
+        <div class="vm-top">
+          <span>4K STUDIO REEL</span>
+          <button type="button" id="btn-video-close" class="vm-close">✕</button>
+        </div>
+        <video id="main-cinema-video" src="./assets/media/film_01_launch_duo.mp4" playsinline loop controls></video>
+        <div class="video-reel-tabs">
+          <button class="reel-chip active" data-reel="./assets/media/film_01_launch_duo.mp4" type="button">01 · Launch</button>
+          <button class="reel-chip" data-reel="./assets/media/film_02_pod_eject.mp4" type="button">02 · Pod Pop</button>
+          <button class="reel-chip" data-reel="./assets/media/film_03_crystal_bubbles.mp4" type="button">03 · 3.8μm Dew</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- 5. PINNED NINE-ACT PORTRAIT MOBILE STORYTELLING STAGE                -->
+    <!-- ==================================================================== -->
+    <div id="pinned-ui">
+
+      <!-- ACT 01 // SUNLIT SKINCARE VANITY + GILROY TITLE + FROSTED GLASS CARD -->
+      <section class="ui-stage is-active" id="stage-hero">
+        <div class="m-hero-top" id="hero-wordmark-wrap">
+          <div class="m-hero-eyebrow" id="hero-eyebrow">MADE FOR SKIN. AT HOME ON YOUR VANITY.</div>
+          <h1 class="m-hero-colossal">
+            <span class="hw-brand">NanoHydra</span><span class="hw-go-pill">Go</span>
+          </h1>
+          <p class="m-hero-lead">
+            Designed to mist, sense, and travel in all the right ways — supersonic 3.8μm skincare from your morning vanity to anywhere.
+          </p>
+        </div>
+
+        <!-- Center band (32%..62%) kept completely open for the sunlit 3D NanoHydra Go on pebble calfskin tray! -->
+
+        <div class="m-hero-bottom">
+          <div class="m-hero-glass-card">
+            <div class="mhgc-top">
+              DESIGNED BY INEWME,<br />
+              THE SMART SKINCARE<br />
+              DESIGN STUDIO.
+            </div>
+            <div class="o-dashline"></div>
+            <div class="mhgc-bot">
+              Sakura Blush &amp; Ivory Oatmeal
+              <span>3.8μm supersonic pocket mister.</span>
+            </div>
+          </div>
+
+          <div class="m-hero-right-col">
+            <button id="hero-video-wrapper" type="button" aria-label="Play Launch Film">
+              <video class="thumb-vid" src="./assets/media/film_01_launch_duo.mp4" muted autoplay loop playsinline></video>
+              <span class="thumb-play-label">▶ PLAY</span>
+            </button>
+
+            <button class="m-scroll-pill" data-jump-s="0.108" type="button">
+              <span class="sp-circle">⌄</span>
+              <span>SCROLL</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT 02 // SOLO 3D SPOTLIGHT -> 360° SPIN -> REAL 5-FINGER HAND COMPOSITE -->
+      <section class="ui-stage" id="stage-ai">
+        <div class="ai-phase-a" id="ai-phase-a">
+          <div class="m-ai-top">
+            <span class="m-kicker">SUPERSONIC MICRO-SHEAR</span>
+            <h2 class="m-ai-title">ISN’T JUST<br />A MISTER.</h2>
+          </div>
+          <div class="m-ai-bot">
+            <p>
+              <strong>inewme GO</strong> pairs a 110kHz 316L micro-mesh (<strong>3.8μm</strong> veil) with smart <strong>AI*</strong> biometric skin telemetry.
+            </p>
+            <div class="o-dashline"></div>
+            <small>* BIOMETRIC HYDRATION SENSING</small>
+          </div>
+        </div>
+
+        <div class="ai-phase-b" id="ai-phase-b">
+          <div class="m-ai-powered">
+            <h2>Powered by AI<sup>*</sup></h2>
+            <span class="ai-sub-tag">INEWME GO · HANDHELD</span>
+          </div>
+
+          <div class="m-hand-dock">
+            <div class="mhd-caption">READS MOISTURE · SELECTS MODE · MISTS ON COMMAND</div>
+            <div class="mhd-controls">
+              <div class="mhd-modes">
+                <button class="ai-mode-btn active" data-ui-mode="hydrate" type="button">HYDRATE</button>
+                <button class="ai-mode-btn" data-ui-mode="infuse" type="button">INFUSE</button>
+                <button class="ai-mode-btn" data-ui-mode="clean" type="button">CLEAN</button>
+              </div>
+              <button class="ai-mist-chip js-mist-toggle" type="button">
+                <span class="pulse-dot"></span><span class="js-mist-short">[ O ] MIST</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT 03 // PORTRAIT MAGNIFIER PORTAL -> SEAMLESS FULL-SCREEN EXPAND INTO ACT 4 -->
+      <section class="ui-stage" id="stage-portable">
+        <div class="m-portable-head" id="portable-copy">
+          <span class="portable-eyebrow">SO PORTABLE · 62G</span>
+          <strong class="portable-settled-sub" id="portable-settled-sub">it goes everywhere</strong>
+        </div>
+
+        <div class="portable-center-frame" id="portable-dashed-box">
+          <div class="cad-circle-ring" id="portable-reticle">
+            <i class="cad-tick is-n"></i>
+            <i class="cad-tick is-e"></i>
+            <i class="cad-tick is-s"></i>
+            <i class="cad-tick is-w"></i>
+            <span class="cad-orbit-dot" id="cad-orbit-dot"></span>
+          </div>
+
+          <div class="magnifier-inner-clip" id="magnifier-inner-clip">
+            <div class="filmstrip-zoom-track" id="filmstrip-zoom-track">
+              <div class="fs-zoom-card">
+                <img src="./assets/media/inuse_02_telemetry.jpg" alt="BLE Skin Telemetry" />
+                <div class="fs-hud-overlay">
+                  <div class="fs-hud-top"><span>💧 85 PT</span><span>∿ 3.8 μm</span></div>
+                  <p>Dry cabin air detected. Mist now?</p>
+                </div>
+              </div>
+              <div class="fs-zoom-card">
+                <img src="./assets/media/persona_01_jetsetter.jpg" alt="First Class Jetsetter" />
+                <div class="fs-bottom-banner">FIRST-CLASS CABIN HYDRATION</div>
+              </div>
+              <div class="fs-zoom-card">
+                <img src="./assets/media/inuse_01_cabin.jpg" alt="35,000 ft Cabin" />
+                <div class="fs-bottom-banner">35,000 FT · <span>ZERO MAKEUP DISTURBANCE</span></div>
+              </div>
+              <div class="fs-zoom-card">
+                <img src="./assets/media/inuse_04_packing.jpg" alt="Silk Pouch" />
+                <div class="fs-bottom-banner">SLIPS INTO ANY MINI BAG · <span>29MM SLIM</span></div>
+              </div>
+              <div class="fs-zoom-card">
+                <img src="./assets/media/inuse_03_glamping.jpg" alt="Outdoor Glamping" />
+                <div class="fs-bottom-banner">POST-SUN COOLING MIST · <span>OUTDOORS</span></div>
+              </div>
+              <div class="fs-zoom-card">
+                <img src="./assets/media/persona_02_cafe.jpg" alt="Cafe Dew" />
+                <div class="fs-bottom-banner">OVER CUSHION MAKEUP · <span>ZERO DROPLETS</span></div>
+              </div>
+              <!-- Final Portal Card (#7): Exact Act 4 Sunlit Vanity Plate! -->
+              <div class="fs-zoom-card is-act4-bridge-card" id="act3-last-bridge-card">
+                <img src="./assets/vanity_unified_act4_day.jpg?v=v3" alt="Morning Vanity" />
+                <div class="fs-bottom-banner" id="bridge-card-banner">AT HOME ON YOUR VANITY · <span>ALL SEASONS</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-portable-foot" id="portable-scroll-prompt">
+          <span>SWIPE / SCROLL THROUGH 7 MOMENTS</span>
+        </div>
+      </section>
+
+      <!-- ACT 04 // VANITY ATOMIZATION & -10°C TO +45°C CLIMATE STABILITY -->
+      <section class="ui-stage" id="stage-features">
+        <!-- Upper 50% shows the standing 3D NanoHydra Go on sunlit / winter-frost / summer-heat vanity! -->
+
+        <div class="m-features-sheet" id="features-sheet">
+          <!-- Slide 0: Mode + [O] Switch -->
+          <div class="m-f-slide" data-f-slide="0">
+            <div class="mfs-head">
+              <span class="m-kicker">ZERO-DROPLET ATOMIZATION</span>
+              <h3>3.8μm Supersonic Veil</h3>
+            </div>
+            <p class="mfs-desc">
+              Select your OLED skincare mode, then tap the concave <strong>[ O ]</strong> switch to mist over makeup without a single droplet.
+            </p>
+            <div class="rw-modes">
+              <button class="rw-m active" data-ui-mode="hydrate" type="button">Hydrate</button>
+              <button class="rw-m" data-ui-mode="infuse" type="button">Infuse</button>
+              <button class="rw-m" data-ui-mode="clean" type="button">Clean</button>
+            </div>
+            <button class="o-pill-btn is-accent full-w js-mist-toggle" type="button">
+              <span class="pulse-dot"></span>
+              <span class="js-mist-text">TAP [ O ] TO START MIST</span>
+            </button>
+          </div>
+
+          <!-- Slide 1: -10°C Cold to +45°C Heat -->
+          <div class="m-f-slide" data-f-slide="1">
+            <div class="mfs-head">
+              <span class="m-kicker">ALL-CLIMATE SOLVENT &amp; MIST LOCK</span>
+              <h3>−10°C Winter to +45°C Summer</h3>
+            </div>
+            <p class="mfs-desc">
+              Thermally insulated pod &amp; closed-loop piezo drive preserve active essence potency and uniform 3.8μm mist in any weather.
+            </p>
+            <canvas id="hydration-curve-canvas" width="320" height="68"></canvas>
+            <div class="m-climate-slider-row">
+              <span class="mc-cold">−10°C</span>
+              <input type="range" id="spectral-v-slider" min="0" max="100" value="98" />
+              <span class="mc-hot">+45°C</span>
+            </div>
+            <div class="rw-stat-row">
+              <span id="climate-zone-lbl">AMBIENT: +45°C SUMMER HEAT</span>
+              <strong id="spectral-depth-val">3.8μm · 99.4% ACTIVE</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT 05 // 1:1 REAL CAD 7-LAYER EXPLODED INTERNAL ARCHITECTURE -->
+      <section class="ui-stage" id="stage-blueprint">
+        <div class="m-cad-head" id="blueprint-left-rail">
+          <div class="eyebrow-caps">1:1 ENGINEERING CAD · INTERNAL ARCHITECTURE</div>
+          <h2 class="m-cad-title">ENGINEERED FROM<br />THE INSIDE OUT.</h2>
+          <p class="m-cad-sub">
+            Dual micro-diaphragm pump motors, optical PC carriers, 316L ultrasonic nozzle &amp; snap-lock covers.
+          </p>
+        </div>
+
+        <div class="m-cad-bar">
+          <button class="cad-pill active" data-bp-focus="-1" type="button">ALL 7</button>
+          <button class="cad-pill" data-bp-focus="0" type="button">01 COVERS</button>
+          <button class="cad-pill" data-bp-focus="2" type="button">02 PC &amp; POD</button>
+          <button class="cad-pill" data-bp-focus="1" type="button">03 MOTORS</button>
+          <button class="cad-pill" data-bp-focus="3" type="button">04 NOZZLE</button>
+        </div>
+      </section>
+
+      <!-- ACT 06 // FORMULATION ATELIER: TURN REAR -> POP POD -> DRIP SOLVENT -> 3/4 MIST -->
+      <section class="ui-stage" id="stage-refill">
+        <div class="m-refill-head">
+          <div class="eyebrow-caps">OPEN-FORMULA SERUM POD</div>
+          <h2 class="m-section-display">POP. INFUSE. ATOMIZE.</h2>
+          <p class="m-section-sub" id="refill-live-caption">
+            Press the top key (−1.6mm) — the rear serum pod springs out (+20mm) for 5-second pure essence refills.
+          </p>
+        </div>
+
+        <div class="m-refill-dock">
+          <div class="m-rf-Formula-tags">
+            <span>Hyaluronic ≤15 mPa·s</span>
+            <span>Rose Hydrosol</span>
+            <span>Ectoin Water</span>
+          </div>
+          <div class="refill-timeline-bar">
+            <button class="rf-step-pill active" data-rf-jump="0.06" data-rf-step="0" type="button">01 FRONT</button>
+            <button class="rf-step-pill" data-rf-jump="0.21" data-rf-step="1" type="button">02 REAR</button>
+            <button class="rf-step-pill" data-rf-jump="0.39" data-rf-step="2" type="button">03 POP</button>
+            <button class="rf-step-pill" data-rf-jump="0.58" data-rf-step="3" type="button">04 DRIP</button>
+            <button class="rf-step-pill" data-rf-jump="0.91" data-rf-step="4" type="button">05 MIST</button>
+            <button class="rf-replay-btn" id="btn-replay-refill" type="button">↻ PLAY</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT 07 // 45° MACRO SKINCARE VANITY RETURN -->
+      <section class="ui-stage" id="stage-vanity-return">
+        <div class="m-vanity-head">
+          <div class="eyebrow-caps">MORNING PREP TO MIDNIGHT REPAIR</div>
+          <h2 class="m-section-display">MADE FOR YOUR<br />SKINCARE RITUAL.</h2>
+          <p class="m-section-sub">
+            Resting effortlessly on blush calfskin beside your daily serums — ready to lock in glow day or night.
+          </p>
+        </div>
+
+        <div class="m-vanity-pills">
+          <button class="o-pill-btn is-obsidian active" data-sku-btn="pink" type="button"><i class="sw-pink"></i> SAKURA</button>
+          <button class="o-pill-btn is-cream" data-sku-btn="white" type="button"><i class="sw-white"></i> IVORY</button>
+          <button class="o-pill-btn is-accent js-mist-toggle" type="button"><span class="pulse-dot"></span><span class="js-mist-short">[ O ] MIST</span></button>
+        </div>
+      </section>
+
+      <!-- ACT 08 // THREE BESPOKE CAMPAIGN POSTERS (TOUCH SWIPE + SCROLL PROGRESSION) -->
+      <section class="ui-stage" id="stage-posters">
+        <div class="m-posters-head">
+          <h2 class="m-eco-word">breakthroughs</h2>
+          <div class="m-poster-tabs">
+            <button class="mpt-btn active" data-poster-idx="0" type="button">01 · 3.8μm VEIL</button>
+            <button class="mpt-btn" data-poster-idx="1" type="button">02 · 1-SEC POP</button>
+            <button class="mpt-btn" data-poster-idx="2" type="button">03 · CLIMATE</button>
+          </div>
+        </div>
+
+        <div class="m-posters-carousel" id="m-posters-carousel">
+          <!-- Poster 01 -->
+          <article class="m-poster-card">
+            <div class="mpc-media">
+              <img src="./assets/media/poster_v3_01_mist.png?v=v3" alt="3.8μm Zero-Droplet Supersonic Mist" />
+              <div class="cp-top-bar">
+                <span class="cp-idx">01 // SUPERSONIC VEIL</span>
+                <span class="cp-pill">d₅₀ = 3.8 μm</span>
+              </div>
+              <div class="cp-hero-metric">
+                <strong>3.8<span>μm</span></strong>
+                <small>ZERO-DROPLET MAKEUP SAFE</small>
+              </div>
+            </div>
+            <div class="mpc-caption">
+              <h4>OVER CUSHION MAKEUP · ZERO DROPLETS</h4>
+              <p>110kHz 316L micro-mesh shears essence into an airy cloud finer than pores without moving makeup.</p>
+            </div>
+          </article>
+
+          <!-- Poster 02 -->
+          <article class="m-poster-card">
+            <div class="mpc-media">
+              <img src="./assets/media/poster_v3_02_pod.png?v=v3" alt="One-Press Pop Serum Pod" />
+              <div class="cp-top-bar">
+                <span class="cp-idx">02 // OPEN-FORMULA POD</span>
+                <span class="cp-pill">1.6 mm PRESS POP</span>
+              </div>
+              <div class="cp-hero-metric">
+                <strong>1<span>sec</span></strong>
+                <small>PURE ESSENCE INFUSION</small>
+              </div>
+            </div>
+            <div class="mpc-caption">
+              <h4>1-SECOND TOP POP · YOUR OWN ESSENCE</h4>
+              <p>Press the top key to pop the magnetic pod and infuse pure hyaluronic serum or rose hydrosol.</p>
+            </div>
+          </article>
+
+          <!-- Poster 03 -->
+          <article class="m-poster-card">
+            <div class="mpc-media">
+              <img src="./assets/media/poster_v3_03_climate.png?v=v3" alt="All-Climate Active Protection" />
+              <div class="cp-top-bar">
+                <span class="cp-idx">03 // ALL-CLIMATE + AI</span>
+                <span class="cp-pill">BLE 5.3 SENSE</span>
+              </div>
+              <div class="cp-hero-metric">
+                <strong>−10°<span>~+45°C</span></strong>
+                <small>THERMAL POTENCY LOCK</small>
+              </div>
+            </div>
+            <div class="mpc-caption">
+              <h4>WINTER FROST TO SUMMER SUN · 99.4% ACTIVE</h4>
+              <p>Insulated pod architecture &amp; closed-loop piezo drive keep active potency and 3.8μm mist rock-steady.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ACT 09 // PINNED 3D INTERACTIVE LAB + DASHED REVIEWS + COUTURE EDITIONS + BENTO SPECS -->
+      <section class="ui-stage is-scrollable-finale" id="stage-finale">
+        <div class="m-finale-controls" id="finale-pinned-controls">
+          <button class="fpc-btn active" data-sku-btn="pink" type="button"><i class="sw-pink"></i> SAKURA</button>
+          <button class="fpc-btn" data-sku-btn="white" type="button"><i class="sw-white"></i> IVORY</button>
+          <button class="fpc-btn" data-sku-btn="duo" type="button"><i class="sw-duo"></i> DUO</button>
+          <button class="fpc-btn is-accent js-mist-toggle" type="button"><span class="js-mist-short">[ O ] MIST</span></button>
+          <button class="fpc-btn js-top-latch-btn" type="button"><span class="js-latch-short">[ ↓ ] POP</span></button>
+          <button class="fpc-btn" id="btn-toggle-orbit" type="button">360°</button>
+        </div>
+
+        <div class="finale-flow" id="finale-flow">
+          <!-- A. Spotlight Intro Window for 3D Model -->
+          <div class="m-finale-intro">
+            <p>Tap <strong>[ O ] MIST</strong>, <strong>[ ↓ ] POP</strong> or enable <strong>360° DRAG</strong> to inspect NanoHydra Go — then scroll for reviews &amp; specs.</p>
+          </div>
+
+          <!-- B. Oryzo-Style Dashed Review Stream -->
+          <div class="m-reviews-stream">
+            <div class="m-rev-header">
+              <span>REVIEWS [ 482 ]</span>
+              <span>★★★★★ 4.9 / 5</span>
+            </div>
+            <div class="o-dashline"></div>
+
+            <article class="m-rev-card">
+              <div class="mrc-top">
+                <div class="orr-stars">★★★★★ <span>[ 5/5 ]</span></div>
+                <img src="./assets/media/inuse_01_cabin.jpg" alt="Cabin Mist" loading="lazy" />
+              </div>
+              <blockquote>“The <mark>finest pocket mister</mark> I’ve ever used. Ten hours in a dry cabin and my cushion makeup stayed untouched.”</blockquote>
+              <cite><strong>CLAIRE V.</strong> · CREATIVE DIRECTOR, PARIS</cite>
+            </article>
+            <div class="o-dashline"></div>
+
+            <article class="m-rev-card">
+              <div class="mrc-top">
+                <div class="orr-stars">★★★★★ <span>[ 5/5 ]</span></div>
+                <img src="./assets/media/inuse_02_telemetry.jpg" alt="Telemetry" loading="lazy" />
+              </div>
+              <blockquote>“Checking moisture on iPhone and clicking the <mark>concave [ O ] switch</mark> between takes has replaced setting spray.”</blockquote>
+              <cite><strong>LINNEA K.</strong> · EDITORIAL MAKEUP ARTIST</cite>
+            </article>
+            <div class="o-dashline"></div>
+
+            <article class="m-rev-card">
+              <div class="mrc-top">
+                <div class="orr-stars">★★★★★ <span>[ 4.9/5 ]</span></div>
+                <img src="./assets/media/inuse_03_glamping.jpg" alt="Outdoor" loading="lazy" />
+              </div>
+              <blockquote>“From −10°C ski mornings to +45°C summer shoots, the <mark>thermal-lock serum pod</mark> keeps ectoin micron-fine.”</blockquote>
+              <cite><strong>SORA T.</strong> · FASHION PHOTOGRAPHER</cite>
+            </article>
+            <div class="o-dashline"></div>
+          </div>
+
+          <!-- C. Couture Editions & 2x3 Spec Bento -->
+          <div class="m-atelier-showcase">
+            <div class="mas-head">
+              <span class="m-kicker">THE COLLECTION · INEWME STUDIO</span>
+              <h3>Two Tactile Editions.<br />Fine Skincare Jewelry.</h3>
+            </div>
+
+            <div class="m-editions-stack">
+              <button class="m-edition-card active" data-sku-btn="pink" type="button">
+                <img src="./assets/media/sop32_sakura_kv.jpg" alt="Sakura Blush" loading="lazy" />
+                <div class="mec-info">
+                  <div>
+                    <small>PANTONE 706 C · ROSE ANODIZED</small>
+                    <h4>Sakura Blush</h4>
+                  </div>
+                  <span class="mec-cta">SELECT ↗</span>
+                </div>
+              </button>
+
+              <button class="m-edition-card" data-sku-btn="white" type="button">
+                <img src="./assets/media/sop32_ivory_kv.jpg" alt="Ivory Oatmeal" loading="lazy" />
+                <div class="mec-info">
+                  <div>
+                    <small>WARM GRAY 1 C · CHAMPAGNE GOLD</small>
+                    <h4>Ivory Oatmeal</h4>
+                  </div>
+                  <span class="mec-cta">SELECT ↗</span>
+                </div>
+              </button>
+            </div>
+
+            <div class="m-bento-grid">
+              <div class="m-bento-cell">
+                <small>01 // MESH</small>
+                <strong>3.8<span>μm</span></strong>
+                <p>110kHz 316L steel zero-droplet veil.</p>
+              </div>
+              <div class="m-bento-cell">
+                <small>02 // CLIMATE</small>
+                <strong>−10<span>~45°C</span></strong>
+                <p>Insulated pod &amp; closed-loop piezo.</p>
+              </div>
+              <div class="m-bento-cell">
+                <small>03 // REFILL</small>
+                <strong>+20<span>mm</span></strong>
+                <p>1.6mm top-key pop magnetic pod.</p>
+              </div>
+              <div class="m-bento-cell">
+                <small>04 // WEIGHT</small>
+                <strong>62<span>g</span></strong>
+                <p>117 × 61 × 29mm pocket silhouette.</p>
+              </div>
+              <div class="m-bento-cell">
+                <small>05 // DISPLAY</small>
+                <strong>2.5D<span>OLED</span></strong>
+                <p>3 modes + concave [ O ] switch.</p>
+              </div>
+              <div class="m-bento-cell">
+                <small>06 // AI APP</small>
+                <strong>BLE<span>5.3</span></strong>
+                <p>Real-time hydration telemetry.</p>
+              </div>
+            </div>
+
+            <div class="m-finale-actions">
+              <button class="o-pill-btn is-accent full-w" id="btn-open-reel-bottom" type="button">▶ WATCH 4K LAUNCH FILM</button>
+              <button class="o-pill-btn is-obsidian full-w" data-jump-s="0.000" type="button">↑ BACK TO MORNING VANITY</button>
+            </div>
+          </div>
+
+          <footer class="m-footer">
+            <div class="mf-brand">
+              <span class="hw-brand">NanoHydra</span><span class="hw-go-pill">Go</span>
+            </div>
+            <p>SAKURA BLUSH &amp; IVORY OATMEAL · DESIGNED BY INEWME SKINCARE STUDIO · 2026</p>
+          </footer>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Virtual Scroll Track Driving Smooth 60-120fps Timeline -->
+  <div id="virtual-scroll-spacer"></div>
+
+  <script type="module" src="./mobile.js?v=m2_polish"></script>
+</body>
+</html>
