@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>NanoHydra Go — Mobile 3D Interactive Showcase</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./mobile.css?v=m2_polish" />
   <script type="importmap">
     {
@@ -57,11 +54,11 @@
       <div id="cad-white-stage"></div>
 
       <img id="env-act1" class="c-env-plate" src="./assets/vanity_unified_act1.jpg?v=v13_glass" alt="" />
-      <img id="env-act4-day" class="c-env-plate" src="./assets/vanity_unified_act4_day.jpg?v=v3" alt="" />
-      <img id="env-act4-hot" class="c-env-plate" src="./assets/vanity_unified_act4_hot45.jpg?v=v3" alt="" />
-      <img id="env-act4-cold" class="c-env-plate" src="./assets/vanity_unified_act4_cold10.jpg?v=v3" alt="" />
-      <img id="env-act6" class="c-env-plate" src="./assets/vanity_unified_act6_atelier.jpg?v=v3" alt="" />
-      <img id="env-act7" class="c-env-plate" src="./assets/vanity_unified_act7_macro.jpg?v=v3" alt="" />
+      <img id="env-act4-day" class="c-env-plate" src="./assets/vanity_unified_act4_day.jpg?v=v3" loading="lazy" decoding="async" alt="" />
+      <img id="env-act4-hot" class="c-env-plate" src="./assets/vanity_unified_act4_hot45.jpg?v=v3" loading="lazy" decoding="async" alt="" />
+      <img id="env-act4-cold" class="c-env-plate" src="./assets/vanity_unified_act4_cold10.jpg?v=v3" loading="lazy" decoding="async" alt="" />
+      <img id="env-act6" class="c-env-plate" src="./assets/vanity_unified_act6_atelier.jpg?v=v3" loading="lazy" decoding="async" alt="" />
+      <img id="env-act7" class="c-env-plate" src="./assets/vanity_unified_act7_macro.jpg?v=v3" loading="lazy" decoding="async" alt="" />
     </div>
 
     <!-- 2. ACT 3 ZOOM WORD + PERSISTENT WEBGL 3D CANVAS + IRIDESCENT AURA -->
@@ -130,7 +127,7 @@
           <span>4K STUDIO REEL</span>
           <button type="button" id="btn-video-close" class="vm-close">✕</button>
         </div>
-        <video id="main-cinema-video" src="./assets/media/film_01_launch_duo.mp4" playsinline loop controls></video>
+        <video id="main-cinema-video" src="./assets/media/film_01_launch_duo.mp4" preload="none" playsinline loop controls></video>
         <div class="video-reel-tabs">
           <button class="reel-chip active" data-reel="./assets/media/film_01_launch_duo.mp4" type="button">01 · Launch</button>
           <button class="reel-chip" data-reel="./assets/media/film_02_pod_eject.mp4" type="button">02 · Pod Pop</button>
@@ -174,7 +171,7 @@
 
           <div class="m-hero-right-col">
             <button id="hero-video-wrapper" type="button" aria-label="Play Launch Film">
-              <video class="thumb-vid" src="./assets/media/film_01_launch_duo.mp4" muted autoplay loop playsinline></video>
+              <video class="thumb-vid" data-src="./assets/media/film_01_launch_duo.mp4" muted loop playsinline></video>
               <span class="thumb-play-label">▶ PLAY</span>
             </button>
 
@@ -606,6 +603,6 @@
   <!-- Virtual Scroll Track Driving Smooth 60-120fps Timeline -->
   <div id="virtual-scroll-spacer"></div>
 
-  <script type="module" src="./mobile.js?v=m2_polish"></script>
+  <script type="module" src="./mobile.js?v=draco1"></script>
 </body>
 </html>

@@ -1,5 +1,68 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+
+const sharedDraco = new DRACOLoader();
+sharedDraco.setDecoderPath("./vendor/addons/libs/draco/gltf/");
+
+export function createDracoGltfLoader() {
+  const loader = new GLTFLoader();
+  loader.setDRACOLoader(sharedDraco);
+  return loader;
+}
+
+const GCORE_CDN_BASE = "https://gcore.jsdelivr.net/gh/hqm1026131753/nanohydra-go-3d-showcase@main/";
+
+/**
+ * China-Friendly Multi-CDN Race GLB Loader:
+ * - Localhost / LAN: loads directly from local server in milliseconds.
+ * - Remote public web: races origin (`github.io`) against `gcore.jsdelivr.net` edge CDN and aborts the slower stream!
+ */
+export function loadGltfFast(relPath, onProgress) {
+  const loader = createDracoGltfLoader();
+  const isLocal = /^(127\.|localhost|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(window.location.hostname);
+  if (isLocal) {
+    return new Promise((resolve, reject) => {
+      loader.load(`./${relPath}`, resolve, onProgress, reject);
+    });
+  }
+
+  const cleanRel = relPath.split("?")[0].replace(/^\.\//, "");
+  const urls = [`./${relPath}`, `${GCORE_CDN_BASE}${cleanRel}`];
+  const controllers = urls.map(() => new AbortController());
+
+  const fetchCandidate = (url, idx) =>
+    fetch(url, { signal: controllers[idx].signal, mode: "cors" }).then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.arrayBuffer().then((buf) => ({ buf, idx }));
+    });
+
+  let fakeProg = 0.08;
+  const progTimer = onProgress
+    ? setInterval(() => {
+        fakeProg = Math.min(0.92, fakeProg + (0.94 - fakeProg) * 0.16);
+        onProgress({ loaded: fakeProg, total: 1 });
+      }, 180)
+    : null;
+
+  return Promise.any(urls.map((u, i) => fetchCandidate(u, i)))
+    .then(({ buf, idx }) => {
+      controllers.forEach((c, j) => {
+        if (j !== idx) c.abort();
+      });
+      if (progTimer) clearInterval(progTimer);
+      if (onProgress) onProgress({ loaded: 1, total: 1 });
+      return new Promise((resolve, reject) => {
+        loader.parse(buf, "./assets/", resolve, reject);
+      });
+    })
+    .catch((err) => {
+      if (progTimer) clearInterval(progTimer);
+      return new Promise((resolve, reject) => {
+        loader.load(`./${relPath}`, resolve, onProgress, reject);
+      });
+    });
+}
 
 /**
  * Physically Matched 3-Layer Feathered Analytic Contact & Optical Penumbra Stage:
@@ -462,36 +525,29 @@ export class ExplodedHardwareRig {
       CAD_Bracket_Clear_R:       { delta: new THREE.Vector3( 0.000,  0.002,  0.118), rotX: 0.00, mod: 2, mat: clearPcMat },
     };
 
-    return new Promise((resolve) => {
-      new GLTFLoader().load(
-        "./assets/internal_modules_3d.glb?v=v4",
-        (gltf) => {
-          const meshes = [];
-          gltf.scene.traverse((o) => {
-            if (o.isMesh) meshes.push(o);
-          });
-          for (const m of meshes) {
-            const spec = CAD_OFFSETS[m.name] || { delta: new THREE.Vector3(), rotX: 0, mod: 1, mat: brushedSteelMat };
-            m.material = spec.useSatin && this.sharedSatinMat ? this.sharedSatinMat : spec.mat;
-            m.castShadow = false;
-            m.receiveShadow = false;
-            this.internalGroup.add(m);
-            this.internalParts.push({
-              obj: m,
-              basePos: m.position.clone(),
-              baseRotX: m.rotation.x,
-              delta: spec.delta,
-              rotX: spec.rotX || 0,
-              mod: spec.mod,
-            });
-          }
-          this.loaded = true;
-          resolve(true);
-        },
-        undefined,
-        () => resolve(false)
-      );
-    });
+    return loadGltfFast("assets/internal_modules_web.glb?v=draco1").then((gltf) => {
+      const meshes = [];
+      gltf.scene.traverse((o) => {
+        if (o.isMesh) meshes.push(o);
+      });
+      for (const m of meshes) {
+        const spec = CAD_OFFSETS[m.name] || { delta: new THREE.Vector3(), rotX: 0, mod: 1, mat: brushedSteelMat };
+        m.material = spec.useSatin && this.sharedSatinMat ? this.sharedSatinMat : spec.mat;
+        m.castShadow = false;
+        m.receiveShadow = false;
+        this.internalGroup.add(m);
+        this.internalParts.push({
+          obj: m,
+          basePos: m.position.clone(),
+          baseRotX: m.rotation.x,
+          delta: spec.delta,
+          rotX: spec.rotX || 0,
+          mod: spec.mod,
+        });
+      }
+      this.loaded = true;
+      return true;
+    }).catch(() => false);
   }
 
   update(explodeU, focusMod, podSpringOffsetM = 0) {
@@ -680,51 +736,44 @@ export class RefillSequenceRig {
 
   async load(midframeMat) {
     this.capAnodizedMat = midframeMat;
-    return new Promise((resolve) => {
-      new GLTFLoader().load(
-        "./assets/refill_kit.glb?v=v2",
-        (gltf) => {
-          gltf.scene.traverse((o) => {
-            if (!o.isMesh) return;
-            o.castShadow = false;
-            if (o.name === "Reservoir_Tank") {
-              o.material = this.frostedMat;
-              o.renderOrder = 3;
-            } else if (o.name === "Reservoir_Neck") {
-              o.material = this.clearNeckMat;
-              o.renderOrder = 3;
-            } else if (o.name === "Essence_Conforming_Volume") {
-              o.material = this.liquidMat;
-              o.castShadow = false;
-              o.renderOrder = 2;
-              this.conformingLiquidMesh = o;
-              const posAttr = o.geometry.attributes.position;
-              this.origLiquidCoords = new Float32Array(posAttr.array);
-              o.geometry.computeBoundingBox();
-              this.liqYMin = o.geometry.boundingBox.min.y;
-              this.liqYMax = o.geometry.boundingBox.max.y;
-            } else if (o.name === "Cap_Collar") o.material = this.capAnodizedMat;
-            else if (o.name === "Cap_Inner_Stem") o.material = this.frostedMat;
-            else if (o.name === "Cap_Magnets") o.material = this.magMat;
-            else if (o.name === "Pipette_Glass") o.material = this.glassPipMat;
-            else if (o.name === "Pipette_Bulb") {
-              o.material = this.bulbMat;
-              this.bulbMesh = o;
-            }
-          });
-          const resGrp = gltf.scene.getObjectByName("Refill_Reservoir_Group");
-          const capGrp = gltf.scene.getObjectByName("Refill_Cap_Group");
-          const pipGrp = gltf.scene.getObjectByName("Refill_Pipette_Group");
-          if (resGrp) this.reservoirHolder.add(resGrp);
-          if (capGrp) this.capHolder.add(capGrp);
-          if (pipGrp) this.pipettePivot.add(pipGrp);
-          this.loaded = true;
-          resolve(true);
-        },
-        undefined,
-        () => resolve(false)
-      );
-    });
+    return loadGltfFast("assets/refill_kit_web.glb?v=draco1").then((gltf) => {
+      gltf.scene.traverse((o) => {
+        if (!o.isMesh) return;
+        o.castShadow = false;
+        if (o.name === "Reservoir_Tank") {
+          o.material = this.frostedMat;
+          o.renderOrder = 3;
+        } else if (o.name === "Reservoir_Neck") {
+          o.material = this.clearNeckMat;
+          o.renderOrder = 3;
+        } else if (o.name === "Essence_Conforming_Volume") {
+          o.material = this.liquidMat;
+          o.castShadow = false;
+          o.renderOrder = 2;
+          this.conformingLiquidMesh = o;
+          const posAttr = o.geometry.attributes.position;
+          this.origLiquidCoords = new Float32Array(posAttr.array);
+          o.geometry.computeBoundingBox();
+          this.liqYMin = o.geometry.boundingBox.min.y;
+          this.liqYMax = o.geometry.boundingBox.max.y;
+        } else if (o.name === "Cap_Collar") o.material = this.capAnodizedMat;
+        else if (o.name === "Cap_Inner_Stem") o.material = this.frostedMat;
+        else if (o.name === "Cap_Magnets") o.material = this.magMat;
+        else if (o.name === "Pipette_Glass") o.material = this.glassPipMat;
+        else if (o.name === "Pipette_Bulb") {
+          o.material = this.bulbMat;
+          this.bulbMesh = o;
+        }
+      });
+      const resGrp = gltf.scene.getObjectByName("Refill_Reservoir_Group");
+      const capGrp = gltf.scene.getObjectByName("Refill_Cap_Group");
+      const pipGrp = gltf.scene.getObjectByName("Refill_Pipette_Group");
+      if (resGrp) this.reservoirHolder.add(resGrp);
+      if (capGrp) this.capHolder.add(capGrp);
+      if (pipGrp) this.pipettePivot.add(pipGrp);
+      this.loaded = true;
+      return true;
+    }).catch(() => false);
   }
 
   updateConformingMeniscus(fillRatio, rippleIntensity, elapsed) {

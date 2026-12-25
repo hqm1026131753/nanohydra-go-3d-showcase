@@ -9,7 +9,8 @@ import {
   HandRig3D,
   ExplodedHardwareRig,
   RefillSequenceRig,
-} from "./scene-skincare.js?v=v11_cadbig";
+  loadGltfFast,
+} from "./scene-skincare.js?v=draco1";
 
 // ============================================================================
 // 0. CAD BLUEPRINT PRELOADER
@@ -550,18 +551,11 @@ function updateMistParticles(dt, elapsed, active, climateBlend, tempNorm) {
 // ============================================================================
 Promise.all([
   oled.loadModes(),
-  new Promise((res, rej) => {
-    new GLTFLoader().load(
-      "./assets/nanohydra_go.glb",
-      (gltf) => res(gltf),
-      (ev) => {
-        if (ev.total) {
-          loadRatio = Math.min(1, ev.loaded / ev.total);
-          if (preloaderPctEl) preloaderPctEl.textContent = `${String(Math.round(loadRatio * 100)).padStart(3, "0")}%`;
-        }
-      },
-      rej
-    );
+  loadGltfFast("assets/nanohydra_go_web.glb?v=draco1", (ev) => {
+    if (ev.total) {
+      loadRatio = Math.min(1, ev.loaded / ev.total);
+      if (preloaderPctEl) preloaderPctEl.textContent = `${String(Math.round(loadRatio * 100)).padStart(3, "0")}%`;
+    }
   }),
 ]).then(async ([_, gltf]) => {
   loadRatio = 1;
@@ -571,7 +565,7 @@ Promise.all([
     if (obj.isMesh && obj.name === "Mode_Button_O") {
       obj.geometry.computeBoundingBox();
       const bb = obj.geometry.boundingBox;
-      const cy = (bb.min.y + bb.max.y) * 0.5, cz = (bb.min.z + bb.max.z) * 0.5;
+      const cy = (bb.min.y + bb.max.y) * 0.5, cz = (bb.min.z + bb.min.z + (bb.max.z - bb.min.z)) * 0.5;
       const span = Math.max(0.002, (bb.max.z - bb.min.z) * 0.88);
       const pos = obj.geometry.attributes.position, nrm = obj.geometry.attributes.normal, uv = obj.geometry.attributes.uv;
       if (pos && uv) {
@@ -594,20 +588,27 @@ Promise.all([
   explodedRig = new ExplodedHardwareRig(heroUnit.spinGroup, heroUnit.overlayRecords, heroUnit.mats.sideSatinMat);
   refillRig = new RefillSequenceRig(heroUnit.spinGroup, halftoneTex);
 
-  await Promise.all([
-    handRig.load(),
-    explodedRig.load(),
-    refillRig.load(heroUnit.mats.midframeMat),
-  ]);
-
   buildExplodedCalloutsDom();
   rebuildCmfCards();
   syncHardwareLabels();
 
+  // Reveal Act 1 immediately — stream Act 5/6 auxiliary GLBs & thumbnail video in background!
   setTimeout(() => {
     preloaderEl.classList.add("hidden");
-    setTimeout(() => { preloaderDone = true; }, 750);
-  }, 220);
+    setTimeout(() => { preloaderDone = true; }, 650);
+    Promise.allSettled([
+      handRig.load(),
+      explodedRig.load(),
+      refillRig.load(heroUnit.mats.midframeMat),
+    ]);
+    setTimeout(() => {
+      const tv = document.querySelector("#hero-video-wrapper .thumb-vid");
+      if (tv && tv.dataset.src && !tv.getAttribute("src")) {
+        tv.src = tv.dataset.src;
+        tv.play().catch(() => {});
+      }
+    }, 1200);
+  }, 150);
 });
 
 // ============================================================================

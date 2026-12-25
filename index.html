@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NanoHydra Go — Pocket Smart Supersonic Skincare</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css?v=v13_glass2" />
   <script type="importmap">
     {
@@ -44,11 +41,11 @@
 
     <!-- Unified Blender 4.5 Cycles Raytraced Plates (Vertical FOV = 26.0 deg!) -->
     <img id="env-act1" class="c-env-plate" src="./assets/vanity_unified_act1.jpg?v=v13_glass" alt="" />
-    <img id="env-act4-day" class="c-env-plate" src="./assets/vanity_unified_act4_day.jpg?v=v3" alt="" />
-    <img id="env-act4-hot" class="c-env-plate" src="./assets/vanity_unified_act4_hot45.jpg?v=v3" alt="" />
-    <img id="env-act4-cold" class="c-env-plate" src="./assets/vanity_unified_act4_cold10.jpg?v=v3" alt="" />
-    <img id="env-act6" class="c-env-plate" src="./assets/vanity_unified_act6_atelier.jpg?v=v3" alt="" />
-    <img id="env-act7" class="c-env-plate" src="./assets/vanity_unified_act7_macro.jpg?v=v3" alt="" />
+    <img id="env-act4-day" class="c-env-plate" src="./assets/vanity_unified_act4_day.jpg?v=v3" loading="lazy" decoding="async" alt="" />
+    <img id="env-act4-hot" class="c-env-plate" src="./assets/vanity_unified_act4_hot45.jpg?v=v3" loading="lazy" decoding="async" alt="" />
+    <img id="env-act4-cold" class="c-env-plate" src="./assets/vanity_unified_act4_cold10.jpg?v=v3" loading="lazy" decoding="async" alt="" />
+    <img id="env-act6" class="c-env-plate" src="./assets/vanity_unified_act6_atelier.jpg?v=v3" loading="lazy" decoding="async" alt="" />
+    <img id="env-act7" class="c-env-plate" src="./assets/vanity_unified_act7_macro.jpg?v=v3" loading="lazy" decoding="async" alt="" />
   </div>
 
   <!-- ==================================================================== -->
@@ -115,14 +112,14 @@
   <!-- 4. MORPHING HERO VIDEO CARD & FULL-SCREEN CINEMA OVERLAY             -->
   <!-- ==================================================================== -->
   <button id="hero-video-wrapper" type="button" aria-label="Play Launch Film">
-    <video class="thumb-vid" src="./assets/media/film_01_launch_duo.mp4" muted autoplay loop playsinline></video>
+    <video class="thumb-vid" data-src="./assets/media/film_01_launch_duo.mp4" muted loop playsinline></video>
     <span class="thumb-play-label">PLAY</span>
     <span class="thumb-close-x">✕</span>
   </button>
 
   <div id="video-overlay" role="dialog" aria-modal="true" aria-label="Launch Film">
     <div class="video-modal-frame">
-      <video id="main-cinema-video" src="./assets/media/film_01_launch_duo.mp4" playsinline loop controls></video>
+      <video id="main-cinema-video" src="./assets/media/film_01_launch_duo.mp4" preload="none" playsinline loop controls></video>
       <div class="video-modal-bar">
         <div class="video-reel-tabs">
           <button class="reel-chip active" data-reel="./assets/media/film_01_launch_duo.mp4" type="button">01 · Sakura &amp; Ivory Launch</button>
@@ -845,6 +842,6 @@
   <!-- Virtual Scroll Track -->
   <div id="virtual-scroll-spacer"></div>
 
-  <script type="module" src="./app.js?v=v13_glass"></script>
+  <script type="module" src="./app.js?v=draco1"></script>
 </body>
 </html>
