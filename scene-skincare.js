@@ -2,10 +2,13 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 
-const sharedDraco = new DRACOLoader();
-sharedDraco.setDecoderPath("./vendor/addons/libs/draco/gltf/");
+let sharedDraco = null;
 
 export function createDracoGltfLoader() {
+  if (!sharedDraco) {
+    sharedDraco = new DRACOLoader();
+    sharedDraco.setDecoderPath("./vendor/addons/libs/draco/gltf/");
+  }
   const loader = new GLTFLoader();
   loader.setDRACOLoader(sharedDraco);
   return loader;
@@ -31,33 +34,53 @@ function createFeatheredStadiumTexture(size, wFrac, hFrac, blurPx, maxAlpha) {
   can.height = size;
   const ctx = can.getContext("2d");
   ctx.clearRect(0, 0, size, size);
-  ctx.save();
-  ctx.filter = `blur(${blurPx}px)`;
-  ctx.fillStyle = `rgba(255, 255, 255, ${maxAlpha})`;
   const w = size * wFrac;
   const h = size * hFrac;
-  const x = (size - w) * 0.5;
-  const y = (size - h) * 0.5;
   const r = Math.min(w, h) * 0.5;
-  ctx.beginPath();
-  if (ctx.roundRect) {
-    ctx.roundRect(x, y, w, h, r);
-  } else {
-    ctx.ellipse(size * 0.5, size * 0.5, w * 0.5, h * 0.5, 0, 0, Math.PI * 2);
-  }
-  ctx.fill();
-  ctx.restore();
+  const half = size * 0.5;
+  const hasCanvasFilter = "filter" in ctx;
 
-  // Radial vignette guard near canvas edges -> guarantees 0.000 alpha at UV borders!
+  if (hasCanvasFilter) {
+    ctx.save();
+    ctx.filter = `blur(${blurPx}px)`;
+    ctx.fillStyle = `rgba(255, 255, 255, ${maxAlpha})`;
+    const x = (size - w) * 0.5;
+    const y = (size - h) * 0.5;
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(x, y, w, h, r);
+    } else {
+      ctx.ellipse(half, half, w * 0.5, h * 0.5, 0, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Radial vignette guard + exact signed-distance stadium fallback for iOS < 18 WKWebView (where ctx.filter is unsupported)
   const imgData = ctx.getImageData(0, 0, size, size);
   const d = imgData.data;
-  const half = size * 0.5;
+  const hx = Math.max(0, w * 0.5 - r);
+  const hy = Math.max(0, h * 0.5 - r);
+  const featherSpan = Math.max(2, blurPx * 2.4);
+
   for (let py = 0; py < size; py++) {
     for (let px = 0; px < size; px++) {
+      const idx = (py * size + px) * 4;
+      if (!hasCanvasFilter) {
+        const qx = Math.max(0, Math.abs(px - half) - hx);
+        const qy = Math.max(0, Math.abs(py - half) - hy);
+        const dist = Math.hypot(qx, qy) - r;
+        const t = Math.max(0, Math.min(1, 0.5 - dist / featherSpan));
+        const a = maxAlpha * t * t * (3 - 2 * t);
+        d[idx] = 255;
+        d[idx + 1] = 255;
+        d[idx + 2] = 255;
+        d[idx + 3] = Math.round(a * 255);
+      }
       const nr = Math.hypot((px - half) / half, (py - half) / half);
       if (nr > 0.72) {
         const fade = Math.max(0, 1 - (nr - 0.72) / 0.24);
-        d[(py * size + px) * 4 + 3] = Math.round(d[(py * size + px) * 4 + 3] * fade * fade);
+        d[idx + 3] = Math.round(d[idx + 3] * fade * fade);
       }
     }
   }
@@ -231,7 +254,7 @@ export function createSkincareStudioEnvironment(scene) {
  *   3D `[ O ]` mist button, OLED mode cycling, and 3D ultrasonic mist work seamlessly inside a 100% real human hand!
  */
 export class HandRig3D {
-  constructor(stageParentGroup) {
+  constructor(stageParentGroup, { mobileLite = false } = {}) {
     this.root = new THREE.Group();
     this.root.visible = false;
     stageParentGroup.add(this.root);
@@ -245,14 +268,14 @@ export class HandRig3D {
     const loadHandLayer = (url) => {
       const t = tl.load(url);
       t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 8;
+      t.anisotropy = mobileLite ? 4 : 8;
       t.minFilter = THREE.LinearMipmapLinearFilter;
       t.magFilter = THREE.LinearFilter;
       return t;
     };
 
-    const backTex  = loadHandLayer("./assets/hand_png_back.png?v=v10_fingerfix");
-    const frontTex = loadHandLayer("./assets/hand_png_front.png?v=v10_fingerfix");
+    const backTex  = loadHandLayer(mobileLite ? "./assets/m/hand_png_back.png?v=m5" : "./assets/hand_png_back.png?v=v10_fingerfix");
+    const frontTex = loadHandLayer(mobileLite ? "./assets/m/hand_png_front.png?v=m5" : "./assets/hand_png_front.png?v=v10_fingerfix");
 
     // Complete 5-finger decontaminated master (`1126x1785`):
     // `backMesh` sits behind the 3D product at z = -0.048m (`depthTest: true` so the 3D product naturally occludes the inner palm & middle finger!),
@@ -345,7 +368,8 @@ export class HandRig3D {
  *   Col +3: Side_Panel_A (+ crisp `inewme` logo overlay)
  */
 export class ExplodedHardwareRig {
-  constructor(deviceSpinGroup, overlayRecords, sharedSatinMat) {
+  constructor(deviceSpinGroup, overlayRecords, sharedSatinMat, { mobileLite = false } = {}) {
+    this.mobileLite = mobileLite;
     this.spinGroup = deviceSpinGroup;
     this.overlayRecords = overlayRecords;
     this.sharedSatinMat = sharedSatinMat;
@@ -422,21 +446,32 @@ export class ExplodedHardwareRig {
   }
 
   async load() {
-    // Authentic industrial CAD materials matching Screenshot 3 (`media_1798127043394_03250418.png`)!
-    const clearPcMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf4f8fc,
-      metalness: 0.0,
-      roughness: 0.07,
-      transmission: 0.90,
-      ior: 1.58,
-      thickness: 0.014,
-      attenuationColor: new THREE.Color(0xe6eef6),
-      attenuationDistance: 0.08,
-      clearcoat: 0.90,
-      clearcoatRoughness: 0.06,
-      specularIntensity: 1.0,
-      transparent: true,
-    });
+    // Authentic industrial CAD materials (mobileLite avoids 95MB MSAA transmission FBO on mobile GPUs!)
+    const clearPcMat = this.mobileLite
+      ? new THREE.MeshPhysicalMaterial({
+          color: 0xeef4fb,
+          metalness: 0.08,
+          roughness: 0.10,
+          clearcoat: 0.85,
+          clearcoatRoughness: 0.08,
+          transparent: true,
+          opacity: 0.36,
+          depthWrite: false,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: 0xf4f8fc,
+          metalness: 0.0,
+          roughness: 0.07,
+          transmission: 0.90,
+          ior: 1.58,
+          thickness: 0.014,
+          attenuationColor: new THREE.Color(0xe6eef6),
+          attenuationDistance: 0.08,
+          clearcoat: 0.90,
+          clearcoatRoughness: 0.06,
+          specularIntensity: 1.0,
+          transparent: true,
+        });
     const brushedSteelMat = new THREE.MeshStandardMaterial({
       color: 0xdce1e8,
       metalness: 0.90,
@@ -479,7 +514,13 @@ export class ExplodedHardwareRig {
       CAD_Bracket_Clear_R:       { delta: new THREE.Vector3( 0.000,  0.002,  0.118), rotX: 0.00, mod: 2, mat: clearPcMat },
     };
 
-    return loadGltfFast("assets/internal_modules_web.glb?v=draco2").then((gltf) => {
+    const loadPromise = this.mobileLite
+      ? new Promise((resolve, reject) => {
+          new GLTFLoader().load("./assets/m/internal_modules_m.glb?v=m5", resolve, undefined, reject);
+        })
+      : loadGltfFast("assets/internal_modules_web.glb?v=draco2");
+
+    return loadPromise.then((gltf) => {
       const meshes = [];
       gltf.scene.traverse((o) => {
         if (o.isMesh) meshes.push(o);
@@ -560,7 +601,8 @@ export class ExplodedHardwareRig {
  * Act 6 Real CAD Serum Pod Pop-Up, Uncap, 100% Pod-Conforming Solvent Drip & Lock Rig
  */
 export class RefillSequenceRig {
-  constructor(parentGroup, halftoneTex) {
+  constructor(parentGroup, halftoneTex, { mobileLite = false } = {}) {
+    this.mobileLite = mobileLite;
     this.root = new THREE.Group();
     this.root.visible = false;
     parentGroup.add(this.root);
@@ -574,16 +616,26 @@ export class RefillSequenceRig {
     this.capHolder = new THREE.Group();
     this.podPivot.add(this.capHolder);
 
-    this.liquidMat = new THREE.MeshPhysicalMaterial({
-      color: 0xff8eab,
-      roughness: 0.04,
-      transmission: 0.80,
-      ior: 1.36,
-      thickness: 0.020,
-      emissive: new THREE.Color(0xff4f7e),
-      emissiveIntensity: 0.28,
-      transparent: true,
-    });
+    this.liquidMat = mobileLite
+      ? new THREE.MeshPhysicalMaterial({
+          color: 0xff8eab,
+          roughness: 0.08,
+          clearcoat: 0.85,
+          emissive: new THREE.Color(0xff4f7e),
+          emissiveIntensity: 0.32,
+          transparent: true,
+          opacity: 0.78,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: 0xff8eab,
+          roughness: 0.04,
+          transmission: 0.80,
+          ior: 1.36,
+          thickness: 0.020,
+          emissive: new THREE.Color(0xff4f7e),
+          emissiveIntensity: 0.28,
+          transparent: true,
+        });
 
     this.conformingLiquidMesh = null;
     this.origLiquidCoords = null;
@@ -618,16 +670,25 @@ export class RefillSequenceRig {
     pipRing.position.set(0, 0.0375, 0);
     this.pipettePivot.add(pipRing);
 
-    this.dropMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffb8cc,
-      roughness: 0.02,
-      transmission: 0.90,
-      ior: 1.35,
-      thickness: 0.008,
-      emissive: new THREE.Color(0xff5e88),
-      emissiveIntensity: 0.38,
-      transparent: true,
-    });
+    this.dropMat = mobileLite
+      ? new THREE.MeshStandardMaterial({
+          color: 0xffb8cc,
+          roughness: 0.08,
+          emissive: new THREE.Color(0xff5e88),
+          emissiveIntensity: 0.42,
+          transparent: true,
+          opacity: 0.86,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: 0xffb8cc,
+          roughness: 0.02,
+          transmission: 0.90,
+          ior: 1.35,
+          thickness: 0.008,
+          emissive: new THREE.Color(0xff5e88),
+          emissiveIntensity: 0.38,
+          transparent: true,
+        });
     const dropGeo = new THREE.SphereGeometry(0.0021, 24, 20);
     const dPos = dropGeo.attributes.position;
     for (let i = 0; i < dPos.count; i++) {
@@ -649,30 +710,57 @@ export class RefillSequenceRig {
       this.drops.push(dm);
     }
 
-    this.frostedMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf6f8fb,
-      roughness: 0.21,
-      transmission: 0.90,
-      ior: 1.49,
-      thickness: 0.014,
-      transparent: true,
-    });
-    this.clearNeckMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      roughness: 0.07,
-      transmission: 0.95,
-      ior: 1.51,
-      thickness: 0.006,
-      transparent: true,
-    });
-    this.glassPipMat = new THREE.MeshPhysicalMaterial({
-      color: 0xfff8fa,
-      roughness: 0.04,
-      transmission: 0.96,
-      ior: 1.51,
-      thickness: 0.005,
-      transparent: true,
-    });
+    this.frostedMat = mobileLite
+      ? new THREE.MeshPhysicalMaterial({
+          color: 0xf2f6fb,
+          roughness: 0.18,
+          clearcoat: 0.65,
+          transparent: true,
+          opacity: 0.44,
+          depthWrite: false,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: 0xf6f8fb,
+          roughness: 0.21,
+          transmission: 0.90,
+          ior: 1.49,
+          thickness: 0.014,
+          transparent: true,
+        });
+    this.clearNeckMat = mobileLite
+      ? new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          roughness: 0.10,
+          clearcoat: 0.85,
+          transparent: true,
+          opacity: 0.32,
+          depthWrite: false,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          roughness: 0.07,
+          transmission: 0.95,
+          ior: 1.51,
+          thickness: 0.006,
+          transparent: true,
+        });
+    this.glassPipMat = mobileLite
+      ? new THREE.MeshPhysicalMaterial({
+          color: 0xfff8fa,
+          roughness: 0.08,
+          clearcoat: 0.90,
+          transparent: true,
+          opacity: 0.36,
+          depthWrite: false,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: 0xfff8fa,
+          roughness: 0.04,
+          transmission: 0.96,
+          ior: 1.51,
+          thickness: 0.005,
+          transparent: true,
+        });
     this.bulbMat = new THREE.MeshPhysicalMaterial({
       color: 0xf7efec,
       roughness: 0.38,
@@ -690,7 +778,13 @@ export class RefillSequenceRig {
 
   async load(midframeMat) {
     this.capAnodizedMat = midframeMat;
-    return loadGltfFast("assets/refill_kit_web.glb?v=draco2").then((gltf) => {
+    const loadRefill = this.mobileLite
+      ? new Promise((resolve, reject) => {
+          new GLTFLoader().load("./assets/m/refill_kit_m.glb?v=m5", resolve, undefined, reject);
+        })
+      : loadGltfFast("assets/refill_kit_web.glb?v=draco2");
+
+    return loadRefill.then((gltf) => {
       gltf.scene.traverse((o) => {
         if (!o.isMesh) return;
         o.castShadow = false;

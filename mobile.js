@@ -1,15 +1,18 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { OledDisplayController } from "./oled-ui.js?v=v3_oryzo";
-import { TactileSoundEngine } from "./sound-fx.js?v=v3_oryzo";
+import { OledDisplayController } from "./oled-ui.js";
+import { TactileSoundEngine } from "./sound-fx.js";
 import {
   createSkincareStudioEnvironment,
   HandRig3D,
   ExplodedHardwareRig,
   RefillSequenceRig,
-  loadGltfFast,
-} from "./scene-skincare.js?v=draco2";
+} from "./scene-skincare.js";
+
+if (window.__INSTALL_VFS_HOOK__) {
+  window.__INSTALL_VFS_HOOK__(THREE, GLTFLoader);
+}
 
 // ============================================================================
 // 0. MOBILE SHELL GEOMETRY & CAD PRELOADER
@@ -70,10 +73,10 @@ const renderer = new THREE.WebGLRenderer({
   canvas,
   antialias: true,
   alpha: true,
-  preserveDrawingBuffer: true,
-  powerPreference: "high-performance",
+  preserveDrawingBuffer: false,
+  powerPreference: "default",
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 renderer.setSize(initRect.width, initRect.height);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -131,6 +134,9 @@ controls.minDistance = 0.24;
 controls.maxDistance = 1.25;
 controls.enablePan = false;
 controls.enabled = false;
+// CRITICAL FOR REAL TOUCH PHONES: OrbitControls constructor sets canvas.style.touchAction = 'none', blocking vertical page scroll!
+controls.disconnect();
+canvas.style.touchAction = "pan-y";
 
 const hemiLight = new THREE.HemisphereLight(0xfffaf8, 0xd8c4bc, 0.72);
 scene.add(hemiLight);
@@ -138,7 +144,7 @@ scene.add(hemiLight);
 const sunKeyLight = new THREE.DirectionalLight(0xfff4ea, 2.15);
 sunKeyLight.position.set(0.264, 0.463, 0.846);
 sunKeyLight.castShadow = true;
-sunKeyLight.shadow.mapSize.set(2048, 2048);
+sunKeyLight.shadow.mapSize.set(1024, 1024);
 sunKeyLight.shadow.camera.near = 0.05;
 sunKeyLight.shadow.camera.far = 2.2;
 sunKeyLight.shadow.camera.left = -0.22;
@@ -256,8 +262,8 @@ logoTex.minFilter = THREE.LinearFilter;
 const halftoneTex = loadGlbTex("./assets/cartridge_halftone_web.png", { srgb: true });
 halftoneTex.generateMipmaps = false;
 halftoneTex.minFilter = THREE.LinearFilter;
-const sandNormTex = loadGlbTex("./assets/anodized_sandblast_normal.png", { srgb: false, repeat: true });
-const nozNormTex = loadGlbTex("./assets/nozzle_radial_normal.png", { srgb: false });
+const sandNormTex = loadGlbTex("./assets/m/sandblast_nrm_m.png?v=m5", { srgb: false, repeat: true });
+const nozNormTex = loadGlbTex("./assets/m/nozzle_nrm_m.png?v=m5", { srgb: false });
 
 const btnOCanvas = document.createElement("canvas");
 btnOCanvas.width = 256; btnOCanvas.height = 256;
@@ -306,12 +312,12 @@ function createSopV32Materials(palKey) {
     clearcoat: 0.15,
   });
   const tankMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf6f8fb,
-    roughness: 0.215,
-    transmission: 0.90,
-    ior: 1.49,
-    thickness: 0.014,
+    color: 0xf2f6fb,
+    roughness: 0.18,
+    clearcoat: 0.65,
     transparent: true,
+    opacity: 0.44,
+    depthWrite: false,
   });
   const stickerMat = new THREE.MeshStandardMaterial({
     color: spec.stickerColor.clone(),
@@ -534,15 +540,32 @@ function updateMistParticles(dt, elapsed, active) {
 // ============================================================================
 // 4. LOAD GLB & AUXILIARY RIGS
 // ============================================================================
+function dismissPreloader() {
+  if (preloaderEl && !preloaderEl.classList.contains("hidden")) {
+    preloaderEl.classList.add("hidden");
+    setTimeout(() => { preloaderDone = true; }, 550);
+  }
+}
+
+// Failsafe watchdog so mobile WebViews never get trapped on preloader
+setTimeout(dismissPreloader, 5500);
+
 Promise.all([
-  oled.loadModes(),
-  loadGltfFast("assets/nanohydra_go_web.glb?v=draco2", (ev) => {
-    if (ev.total) {
-      loadRatio = Math.min(1, ev.loaded / ev.total);
-      if (preloaderPctEl) preloaderPctEl.textContent = `${String(Math.round(loadRatio * 100)).padStart(3, "0")}%`;
-    }
+  oled.loadModes().catch(() => null),
+  new Promise((resolve, reject) => {
+    new GLTFLoader().load(
+      "./assets/m/nanohydra_go_m.glb?v=m5",
+      resolve,
+      (ev) => {
+        if (ev && ev.total) {
+          loadRatio = Math.min(1, ev.loaded / ev.total);
+          if (preloaderPctEl) preloaderPctEl.textContent = `${String(Math.round(loadRatio * 100)).padStart(3, "0")}%`;
+        }
+      },
+      reject
+    );
   }),
-]).then(async ([_, gltf]) => {
+]).then(([_, gltf]) => {
   loadRatio = 1;
   if (preloaderPctEl) preloaderPctEl.textContent = "100%";
 
@@ -569,17 +592,15 @@ Promise.all([
   stageGroup.add(heroUnit.root);
   stageGroup.add(companionUnit.root);
 
-  handRig = new HandRig3D(stageGroup);
-  explodedRig = new ExplodedHardwareRig(heroUnit.spinGroup, heroUnit.overlayRecords, heroUnit.mats.sideSatinMat);
-  refillRig = new RefillSequenceRig(heroUnit.spinGroup, halftoneTex);
+  handRig = new HandRig3D(stageGroup, { mobileLite: true });
+  explodedRig = new ExplodedHardwareRig(heroUnit.spinGroup, heroUnit.overlayRecords, heroUnit.mats.sideSatinMat, { mobileLite: true });
+  refillRig = new RefillSequenceRig(heroUnit.spinGroup, halftoneTex, { mobileLite: true });
 
   syncHardwareLabels();
   syncShellViewport();
 
-  // Reveal Act 1 immediately — stream Act 5/6 auxiliary GLBs & thumbnail video in background!
   setTimeout(() => {
-    preloaderEl.classList.add("hidden");
-    setTimeout(() => { preloaderDone = true; }, 550);
+    dismissPreloader();
     Promise.allSettled([
       handRig.load(),
       explodedRig.load(),
@@ -591,8 +612,10 @@ Promise.all([
         tv.src = tv.dataset.src;
         tv.play().catch(() => {});
       }
-    }, 1200);
-  }, 120);
+    }, 1500);
+  }, 100);
+}).catch(() => {
+  dismissPreloader();
 });
 
 // ============================================================================
@@ -689,7 +712,8 @@ function applySkuMode(sku) {
   sfx.playClick(880);
 }
 
-// Navigation Drawer & Jump
+// Navigation Drawer, Real-Phone Inertial Touch Scroll & Desktop Scroll Sync
+// (Fixes iOS Safari & WeChat WKWebView ignoring vertical touch drag on position:fixed #m-shell!)
 const navSheet = document.getElementById("m-nav-sheet");
 function setNavOpen(open) {
   navSheet?.classList.toggle("open", open);
@@ -700,12 +724,117 @@ navSheet?.addEventListener("click", (e) => {
   if (e.target === navSheet) setNavOpen(false);
 });
 
+let isTouchDriving = false;
+let syncingWindowScroll = false;
+let touchActive = false;
+let touchGesture = null;
+let touchStartX = 0;
+let touchStartY = 0;
+let touchLastY = 0;
+let touchLastT = 0;
+let inertiaVelS = 0;
+
+function getVirtualScrollSpanPx() {
+  return Math.max(5200, getShellBounds().height * 10.5);
+}
+
+window.addEventListener("scroll", () => {
+  if (isTouchDriving || syncingWindowScroll) return;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  state.targetS = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
+}, { passive: true });
+
+window.addEventListener("wheel", () => {
+  if (isTouchDriving) {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    syncingWindowScroll = true;
+    window.scrollTo(0, state.targetS * maxScroll);
+    isTouchDriving = false;
+    inertiaVelS = 0;
+    requestAnimationFrame(() => { syncingWindowScroll = false; });
+  }
+}, { passive: true });
+
+mShell.addEventListener("touchstart", (e) => {
+  if (e.touches.length !== 1) {
+    touchGesture = "ignore";
+    return;
+  }
+  const tgt = e.target;
+  if (
+    document.body.classList.contains("video-open") ||
+    navSheet?.classList.contains("open") ||
+    tgt?.closest?.("input, select, textarea, video, .m-nav-sheet") ||
+    (state.freeOrbitLab && tgt?.closest?.("#webgl-wrap"))
+  ) {
+    touchGesture = "ignore";
+    return;
+  }
+  const t = e.touches[0];
+  touchActive = true;
+  touchGesture = null;
+  touchStartX = t.clientX;
+  touchStartY = t.clientY;
+  touchLastY = t.clientY;
+  touchLastT = performance.now();
+  inertiaVelS = 0;
+}, { passive: true });
+
+mShell.addEventListener("touchmove", (e) => {
+  if (!touchActive || touchGesture === "ignore" || e.touches.length !== 1) return;
+  const t = e.touches[0];
+  const dx = t.clientX - touchStartX;
+  const dy = t.clientY - touchStartY;
+
+  if (!touchGesture) {
+    if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+    if (
+      Math.abs(dx) > Math.abs(dy) * 1.15 &&
+      e.target?.closest?.("#m-posters-carousel, .m-finale-controls, .refill-timeline-bar, .m-cad-bar")
+    ) {
+      touchGesture = "ignore";
+      return;
+    }
+    touchGesture = "v";
+    isTouchDriving = true;
+  }
+
+  if (touchGesture === "v") {
+    if (e.cancelable) e.preventDefault();
+    const now = performance.now();
+    const dtMs = Math.max(4, now - touchLastT);
+    const stepPx = touchLastY - t.clientY;
+    const dS = stepPx / getVirtualScrollSpanPx();
+    state.targetS = THREE.MathUtils.clamp(state.targetS + dS, 0, 1);
+    const instVelS = dS / (dtMs * 0.001);
+    inertiaVelS = THREE.MathUtils.lerp(inertiaVelS, instVelS, 0.45);
+    touchLastY = t.clientY;
+    touchLastT = now;
+  }
+}, { passive: false });
+
+function endTouchScroll() {
+  if (!touchActive) return;
+  touchActive = false;
+  if (performance.now() - touchLastT > 90) inertiaVelS = 0;
+  touchGesture = null;
+}
+mShell.addEventListener("touchend", endTouchScroll, { passive: true });
+mShell.addEventListener("touchcancel", endTouchScroll, { passive: true });
+
 function jumpToS(sGoal) {
   setNavOpen(false);
   state.refillAutoPlaying = false;
   state.refillManualU = null;
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  window.scrollTo({ top: sGoal * maxScroll, behavior: "smooth" });
+  inertiaVelS = 0;
+  const clamped = THREE.MathUtils.clamp(sGoal, 0, 1);
+  if (isTouchDriving || ("ontouchstart" in window && window.innerWidth <= 560)) {
+    isTouchDriving = true;
+    state.targetS = clamped;
+  } else {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    window.scrollTo({ top: clamped * maxScroll, behavior: "smooth" });
+  }
 }
 
 document.querySelectorAll("[data-jump-s]").forEach((el) => {
@@ -891,9 +1020,16 @@ postersCarousel?.addEventListener("scroll", () => {
 document.getElementById("btn-toggle-orbit")?.addEventListener("click", (e) => {
   state.freeOrbitLab = !state.freeOrbitLab;
   e.currentTarget.classList.toggle("active", state.freeOrbitLab);
-  controls.enabled = state.freeOrbitLab;
-  canvas.style.touchAction = state.freeOrbitLab ? "none" : "pan-y";
-  if (state.freeOrbitLab) showTelemetry("360° ORBIT UNLOCKED · DRAG MODEL");
+  if (state.freeOrbitLab) {
+    controls.connect(canvas);
+    controls.enabled = true;
+    canvas.style.touchAction = "none";
+    showTelemetry("360° ORBIT UNLOCKED · DRAG MODEL");
+  } else {
+    controls.enabled = false;
+    controls.disconnect();
+    canvas.style.touchAction = "pan-y";
+  }
 });
 
 // Container-Relative Raycasting (Tap OLED / [O] Key / Top Key directly on 3D Model!)
@@ -1132,6 +1268,7 @@ function updateStageDom(s, elapsed) {
   if (activeKey !== "finale" && state.freeOrbitLab) {
     state.freeOrbitLab = false;
     controls.enabled = false;
+    controls.disconnect();
     canvas.style.touchAction = "pan-y";
     document.getElementById("btn-toggle-orbit")?.classList.remove("active");
   }
@@ -1297,8 +1434,18 @@ function animate() {
   state.smoothMouseX = THREE.MathUtils.lerp(state.smoothMouseX, state.mouseX, Math.min(1, dt * 7.0));
   state.smoothMouseY = THREE.MathUtils.lerp(state.smoothMouseY, state.mouseY, Math.min(1, dt * 7.0));
 
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  state.targetS = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
+  if (isTouchDriving) {
+    if (!touchActive && Math.abs(inertiaVelS) > 0.0004) {
+      state.targetS = THREE.MathUtils.clamp(state.targetS + inertiaVelS * dt, 0, 1);
+      inertiaVelS *= Math.exp(-4.2 * dt);
+      if (state.targetS <= 0.0001 || state.targetS >= 0.9999) inertiaVelS = 0;
+    } else if (!touchActive) {
+      inertiaVelS = 0;
+    }
+  } else {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    state.targetS = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
+  }
   state.s = THREE.MathUtils.lerp(state.s, state.targetS, Math.min(1, dt * 8.5));
 
   updateStageDom(state.s, elapsed);

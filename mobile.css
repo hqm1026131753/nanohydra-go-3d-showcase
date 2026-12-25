@@ -84,6 +84,7 @@ html, body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  overscroll-behavior-y: none;
   scrollbar-width: none;
 }
 html::-webkit-scrollbar,
