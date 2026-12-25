@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>NanoHydra Go — Mobile 3D Interactive Showcase</title>
   <link rel="stylesheet" href="./mobile.css?v=m2_polish" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./vendor/three.module.js",
-        "three/addons/": "./vendor/addons/"
-      }
-    }
+  <script>
+    (function () {
+      var loc = /^(127\.|localhost|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+      var base = loc ? "./vendor/" : "https://gcore.jsdelivr.net/gh/hqm1026131753/nanohydra-go-3d-showcase@v2-cn/vendor/";
+      var im = document.createElement("script");
+      im.type = "importmap";
+      im.textContent = JSON.stringify({ imports: { "three": base + "three.module.js", "three/addons/": base + "addons/" } });
+      document.currentScript.after(im);
+    })();
   </script>
 </head>
 <body data-sku="pink" data-theme="vanity">
@@ -603,6 +605,6 @@
   <!-- Virtual Scroll Track Driving Smooth 60-120fps Timeline -->
   <div id="virtual-scroll-spacer"></div>
 
-  <script type="module" src="./mobile.js?v=draco1"></script>
+  <script type="module" src="./mobile.js?v=draco2"></script>
 </body>
 </html>

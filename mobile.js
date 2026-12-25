@@ -9,7 +9,7 @@ import {
   ExplodedHardwareRig,
   RefillSequenceRig,
   loadGltfFast,
-} from "./scene-skincare.js?v=draco1";
+} from "./scene-skincare.js?v=draco2";
 
 // ============================================================================
 // 0. MOBILE SHELL GEOMETRY & CAD PRELOADER
@@ -536,7 +536,7 @@ function updateMistParticles(dt, elapsed, active) {
 // ============================================================================
 Promise.all([
   oled.loadModes(),
-  loadGltfFast("assets/nanohydra_go_web.glb?v=draco1", (ev) => {
+  loadGltfFast("assets/nanohydra_go_web.glb?v=draco2", (ev) => {
     if (ev.total) {
       loadRatio = Math.min(1, ev.loaded / ev.total);
       if (preloaderPctEl) preloaderPctEl.textContent = `${String(Math.round(loadRatio * 100)).padStart(3, "0")}%`;

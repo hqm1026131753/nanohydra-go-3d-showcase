@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NanoHydra Go — Pocket Smart Supersonic Skincare</title>
   <link rel="stylesheet" href="./styles.css?v=v13_glass2" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./vendor/three.module.js",
-        "three/addons/": "./vendor/addons/"
-      }
-    }
+  <script>
+    (function () {
+      var loc = /^(127\.|localhost|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+      var base = loc ? "./vendor/" : "https://gcore.jsdelivr.net/gh/hqm1026131753/nanohydra-go-3d-showcase@v2-cn/vendor/";
+      var im = document.createElement("script");
+      im.type = "importmap";
+      im.textContent = JSON.stringify({ imports: { "three": base + "three.module.js", "three/addons/": base + "addons/" } });
+      document.currentScript.after(im);
+    })();
   </script>
 </head>
 <body data-sku="pink" data-theme="vanity">
@@ -842,6 +844,6 @@
   <!-- Virtual Scroll Track -->
   <div id="virtual-scroll-spacer"></div>
 
-  <script type="module" src="./app.js?v=draco1"></script>
+  <script type="module" src="./app.js?v=draco2"></script>
 </body>
 </html>

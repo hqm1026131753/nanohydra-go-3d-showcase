@@ -2,8 +2,15 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 
+const IS_LOCAL_HOST = /^(127\.|localhost|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(window.location.hostname);
+const GCORE_CDN_BASE = "https://gcore.jsdelivr.net/gh/hqm1026131753/nanohydra-go-3d-showcase@v2-cn/";
+
 const sharedDraco = new DRACOLoader();
-sharedDraco.setDecoderPath("./vendor/addons/libs/draco/gltf/");
+sharedDraco.setDecoderPath(
+  IS_LOCAL_HOST
+    ? "./vendor/addons/libs/draco/gltf/"
+    : `${GCORE_CDN_BASE}vendor/addons/libs/draco/gltf/`
+);
 
 export function createDracoGltfLoader() {
   const loader = new GLTFLoader();
@@ -11,17 +18,14 @@ export function createDracoGltfLoader() {
   return loader;
 }
 
-const GCORE_CDN_BASE = "https://gcore.jsdelivr.net/gh/hqm1026131753/nanohydra-go-3d-showcase@main/";
-
 /**
  * China-Friendly Multi-CDN Race GLB Loader:
  * - Localhost / LAN: loads directly from local server in milliseconds.
- * - Remote public web: races origin (`github.io`) against `gcore.jsdelivr.net` edge CDN and aborts the slower stream!
+ * - Remote public web: races `gcore.jsdelivr.net` edge CDN against origin (`github.io`) and aborts the slower stream!
  */
 export function loadGltfFast(relPath, onProgress) {
   const loader = createDracoGltfLoader();
-  const isLocal = /^(127\.|localhost|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(window.location.hostname);
-  if (isLocal) {
+  if (IS_LOCAL_HOST) {
     return new Promise((resolve, reject) => {
       loader.load(`./${relPath}`, resolve, onProgress, reject);
     });
@@ -525,7 +529,7 @@ export class ExplodedHardwareRig {
       CAD_Bracket_Clear_R:       { delta: new THREE.Vector3( 0.000,  0.002,  0.118), rotX: 0.00, mod: 2, mat: clearPcMat },
     };
 
-    return loadGltfFast("assets/internal_modules_web.glb?v=draco1").then((gltf) => {
+    return loadGltfFast("assets/internal_modules_web.glb?v=draco2").then((gltf) => {
       const meshes = [];
       gltf.scene.traverse((o) => {
         if (o.isMesh) meshes.push(o);
@@ -736,7 +740,7 @@ export class RefillSequenceRig {
 
   async load(midframeMat) {
     this.capAnodizedMat = midframeMat;
-    return loadGltfFast("assets/refill_kit_web.glb?v=draco1").then((gltf) => {
+    return loadGltfFast("assets/refill_kit_web.glb?v=draco2").then((gltf) => {
       gltf.scene.traverse((o) => {
         if (!o.isMesh) return;
         o.castShadow = false;
