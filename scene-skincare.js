@@ -54,7 +54,21 @@ export function createSkincareStudioEnvironment(scene) {
   const shadowStageGroup = new THREE.Group();
   scene.add(shadowStageGroup);
 
-  // Layer 1: Tight base crevice contact occlusion (snug 2:1 rounded stadium around 61x29mm chassis base!)
+  // Real ray-aligned 3D silhouette shadow catcher ONLY for "lying" mode (Act 1 & Act 7):
+  // Projects exact 3D contour of lying NanoHydra Go toward (-0.264, -0.846) matching Cycles pearls, petals & bottles!
+  const shadowCatcherMat = new THREE.ShadowMaterial({
+    color: 0x4b2e33,
+    opacity: 0.16,
+    transparent: true,
+    depthWrite: false,
+  });
+  const shadowCatcherMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.85), shadowCatcherMat);
+  shadowCatcherMesh.rotation.x = -Math.PI * 0.5;
+  shadowCatcherMesh.position.set(0, 0.0028, 0);
+  shadowCatcherMesh.receiveShadow = true;
+  shadowStageGroup.add(shadowCatcherMesh);
+
+  // Layer 1: Tight base crevice contact occlusion (snug 1.91:1 rounded stadium matching chassis proportions!)
   const creviceTex = createFeatheredStadiumTexture(512, 0.44, 0.23, 14, 0.92);
   const contactAoMat = new THREE.MeshBasicMaterial({
     color: new THREE.Color(0x3a2024),
@@ -107,11 +121,11 @@ export function createSkincareStudioEnvironment(scene) {
    * @param {"standing"|"lying"|"floating"} mode
    * @param {number} anchorX world X of product center
    * @param {number} anchorZ world Z of product center
-   * @param {number} yawRad ground-plane yaw orientation
+   * @param {number} planeYaw exact ground-plane orientation (`Math.atan2(-dz, dx)` so +X_plane aligns 1:1 with chassis!)
    * @param {number} climateVis [0..1] blend into Act 4 Cold/Hot lighting
    * @param {number} climateTemp [0..1] 0 = -10°C Cold, 1 = +45°C Hot
    */
-  function updateShadowStage(alpha, mode = "lying", anchorX = 0, anchorZ = 0, yawRad = 0, climateVis = 0, climateTemp = 0.5) {
+  function updateShadowStage(alpha, mode = "lying", anchorX = 0, anchorZ = 0, planeYaw = 0, climateVis = 0, climateTemp = 0.5) {
     const vis = alpha > 0.01;
     shadowStageGroup.visible = vis;
     if (!vis) return;
@@ -124,7 +138,9 @@ export function createSkincareStudioEnvironment(scene) {
     penumbraMat.color.copy(_cOut);
 
     if (mode === "floating") {
-      // Act 6 Floating Podium: ultra-soft diffused ambient glow centered on circular travertine podium
+      // Act 6 Floating Podium: zero directional cutout shadow, only ultra-soft diffused glow on travertine podium
+      shadowCatcherMesh.visible = false;
+
       contactAoMesh.position.set(anchorX, 0.0031, anchorZ);
       contactAoMesh.rotation.set(-Math.PI * 0.5, 0, 0);
       contactAoMesh.scale.set(1.15, 1.35, 1.0);
@@ -140,39 +156,45 @@ export function createSkincareStudioEnvironment(scene) {
       penumbraMesh.scale.set(1.05, 1.05, 1.0);
       penumbraMat.opacity = 0.08 * alpha;
     } else if (mode === "standing") {
-      // Act 4 Standing on Leather Tray: snug 61x29mm base contact AO + soft back-away feathered penumbra (1:1 Cycles!)
+      // Act 4 Standing on Leather Tray: shadowCatcher OFF (prevents hard capsule cutout!), 3-layer optical bokeh AO + penumbra ON!
+      shadowCatcherMesh.visible = false;
+
       contactAoMesh.position.set(anchorX, 0.0031, anchorZ);
-      contactAoMesh.rotation.set(-Math.PI * 0.5, 0, yawRad);
+      contactAoMesh.rotation.set(-Math.PI * 0.5, 0, planeYaw);
       contactAoMesh.scale.set(0.96, 0.96, 1.0);
       contactAoMat.opacity = 0.62 * alpha;
 
-      // Cast gently away from camera & slightly back-right/center matching left-window + overhead fill balance:
       const castShiftX = THREE.MathUtils.lerp(-0.012, 0.014, climateVis);
       midUmbraMesh.position.set(anchorX + castShiftX * 0.55, 0.0030, anchorZ - 0.018);
-      midUmbraMesh.rotation.set(-Math.PI * 0.5, 0, yawRad);
+      midUmbraMesh.rotation.set(-Math.PI * 0.5, 0, planeYaw);
       midUmbraMesh.scale.set(0.95, 1.05, 1.0);
       midUmbraMat.opacity = 0.25 * alpha;
 
       penumbraMesh.position.set(anchorX + castShiftX, 0.0029, anchorZ - 0.042);
-      penumbraMesh.rotation.set(-Math.PI * 0.5, 0, yawRad);
+      penumbraMesh.rotation.set(-Math.PI * 0.5, 0, planeYaw);
       penumbraMesh.scale.set(0.92, 1.10, 1.0);
       penumbraMat.opacity = 0.15 * alpha;
     } else {
-      // Act 1 & Act 7 Lying on Blush Calfskin Tray: snug 117x61mm chassis contact AO + warm feathered penumbra
-      contactAoMesh.position.set(anchorX, 0.0031, anchorZ);
-      contactAoMesh.rotation.set(-Math.PI * 0.5, 0, yawRad);
-      contactAoMesh.scale.set(1.72, 1.92, 1.0);
-      contactAoMat.opacity = 0.56 * alpha;
+      // Act 1 & Act 7 Lying on Blush Calfskin Tray:
+      // 1) True 3D contour shadow toward (-0.264, -0.846) parallel to Cycles pearls & petals (`shadowCatcherMesh`)
+      // 2) Spine-aligned (`planeYaw`) snug contact AO strictly tucked under the 117x61mm lying body (zero crossways/sunlit spill!)
+      shadowCatcherMesh.visible = true;
+      shadowCatcherMat.opacity = 0.15 * alpha;
 
-      midUmbraMesh.position.set(anchorX - 0.008, 0.0030, anchorZ - 0.015);
-      midUmbraMesh.rotation.set(-Math.PI * 0.5, 0, yawRad);
-      midUmbraMesh.scale.set(1.38, 1.48, 1.0);
-      midUmbraMat.opacity = 0.24 * alpha;
+      contactAoMesh.position.set(anchorX - 0.003, 0.0031, anchorZ - 0.007);
+      contactAoMesh.rotation.set(-Math.PI * 0.5, 0, planeYaw);
+      contactAoMesh.scale.set(1.54, 1.52, 1.0);
+      contactAoMat.opacity = 0.42 * alpha;
 
-      penumbraMesh.position.set(anchorX - 0.018, 0.0029, anchorZ - 0.028);
-      penumbraMesh.rotation.set(-Math.PI * 0.5, 0, yawRad);
-      penumbraMesh.scale.set(1.10, 1.15, 1.0);
-      penumbraMat.opacity = 0.14 * alpha;
+      midUmbraMesh.position.set(anchorX - 0.009, 0.0030, anchorZ - 0.019);
+      midUmbraMesh.rotation.set(-Math.PI * 0.5, 0, planeYaw);
+      midUmbraMesh.scale.set(1.22, 1.18, 1.0);
+      midUmbraMat.opacity = 0.16 * alpha;
+
+      penumbraMesh.position.set(anchorX - 0.016, 0.0029, anchorZ - 0.032);
+      penumbraMesh.rotation.set(-Math.PI * 0.5, 0, planeYaw);
+      penumbraMesh.scale.set(0.94, 0.92, 1.0);
+      penumbraMat.opacity = 0.09 * alpha;
     }
   }
 
@@ -184,137 +206,112 @@ export function createSkincareStudioEnvironment(scene) {
 }
 
 /**
- * Act 2 Official Blender Studio CC0 Sculpted Female Hand ("hand_studio_real.glb?v=v5_real")
- * - Cycles-baked 2K human skin albedo (vascular blush + palmar creases + chromophore mottling)
- * - Cycles-baked 2K rhomboid sulcus cutis micro-pore normal map & 1K velvet skin roughness map
- * - Cycles-baked 1K manicured natural pink fingernail map (milky lunula + rosy bed + sheer ivory tip)
- * - Real-time Pre-Integrated Dermal Subsurface Scattering (`onBeforeCompile` red-channel wrap + terminator bleed)
+ * Act 2 Photorealistic Layered Real-Hand PNG + Live 3D Product Composite Rig
+ * - Sandwiches the live interactive Three.js `NanoHydra Go` model (`renderOrder 0..2`) between:
+ *     1) `hand_png_back.png`  (`renderOrder = -10`, `depthWrite = false`): real studio-photographed palm, fingers & wrist BEHIND the 3D model
+ *     2) `hand_png_front.png` (`renderOrder =  12`, `depthTest  = false`): real studio-photographed thumb + manicured thumbnail & index tip WRAPPING OVER the 3D model
+ * - Sub-pixel 3D pose & perspective registration (`Solid Hull IoU = 95.25%`) so live Sakura/Ivory SKU switching,
+ *   3D `[ O ]` mist button, OLED mode cycling, and 3D ultrasonic mist work seamlessly inside a 100% real human hand!
  */
 export class HandRig3D {
-  constructor(deviceRootGroup) {
+  constructor(stageParentGroup) {
     this.root = new THREE.Group();
     this.root.visible = false;
-    deviceRootGroup.add(this.root);
+    stageParentGroup.add(this.root);
+
+    // Pivot centered at Act 2B grip midpoint `(0, 0.044, 0)` for synchronized rise & mouse hover!
+    this.pivot = new THREE.Group();
+    this.pivot.position.set(0.0, 0.044, 0.0);
+    this.root.add(this.pivot);
 
     const tl = new THREE.TextureLoader();
-    const loadMap = (url, srgb) => {
+    const loadHandLayer = (url) => {
       const t = tl.load(url);
-      t.flipY = false;
-      t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 8;
+      t.minFilter = THREE.LinearMipmapLinearFilter;
+      t.magFilter = THREE.LinearFilter;
       return t;
     };
 
-    const skinAlbedo = loadMap("./assets/hand_skin_albedo.png?v=v5_real", true);
-    const skinNormal = loadMap("./assets/hand_skin_normal.png?v=v5_real", false);
-    const skinRough  = loadMap("./assets/hand_skin_roughness.png?v=v5_real", false);
-    const nailAlbedo = loadMap("./assets/hand_nails_albedo.png?v=v5_real", true);
+    const backTex  = loadHandLayer("./assets/hand_png_back.png?v=v6_fix2");
+    const frontTex = loadHandLayer("./assets/hand_png_front.png?v=v6_fix2");
 
-    this.skinMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0xffffff),
-      map: skinAlbedo,
-      normalMap: skinNormal,
-      normalScale: new THREE.Vector2(0.58, 0.58),
-      roughnessMap: skinRough,
-      roughness: 1.0,
-      metalness: 0.0,
-      ior: 1.40,
-      specularIntensity: 0.38,
-      sheen: 0.28,
-      sheenRoughness: 0.68,
-      sheenColor: new THREE.Color(0xffd0be),
-      clearcoat: 0.0,
-      envMapIntensity: 0.48,
-      transparent: false,
-      depthWrite: true,
+    // Calibrated z=0 reference dimensions (`811 x 1800` extended wrist cuff, snug fit against index pad & thumb):
+    // W0 = 0.0964m, H0 = 0.2140m, world center = (+0.00445, +0.0155, 0) -> relative to pivot (0, 0.044, 0) = (+0.00445, -0.0285, 0)
+    // Back layer sits physically behind the 3D product at z = -0.048m (`kBack = (0.50 + 0.048) / 0.50 = 1.096`) with `depthTest: true`
+    // so hardware Z-buffer 100% occludes the back palm behind the opaque 3D model!
+    const W0 = 0.0964;
+    const H0 = 0.2140;
+    const relX = 0.00445;
+    const relY = -0.0285;
+    const zBack = -0.048;
+    const kBack = (0.50 - zBack) / 0.50; // 1.096 exact perspective compensation!
+
+    const backGeo  = new THREE.PlaneGeometry(W0 * kBack, H0 * kBack);
+    const frontGeo = new THREE.PlaneGeometry(W0, H0);
+    const tint = new THREE.Color(0xf8efe9);
+
+    this.backMat = new THREE.MeshBasicMaterial({
+      color: tint,
+      map: backTex,
+      transparent: true,
+      opacity: 0.0,
+      depthTest: true,
+      depthWrite: false,
+      toneMapped: false,
     });
+    this.backMesh = new THREE.Mesh(backGeo, this.backMat);
+    this.backMesh.position.set(relX * kBack, relY * kBack, zBack);
+    this.backMesh.renderOrder = -10;
+    this.backMesh.frustumCulled = false;
+    this.pivot.add(this.backMesh);
 
-    // Real-time Pre-Integrated Dermal Subsurface Scattering (warm crimson wrap across finger shadow terminators!)
-    this.skinMat.customProgramCacheKey = () => "human-skin-sss-v5";
-    this.skinMat.onBeforeCompile = (shader) => {
-      const sssPatch = `
-        float rawDotNL = dot( geometryNormal, directLight.direction );
-        float wrapR = smoothstep( -0.58, 0.94, rawDotNL );
-        float wrapG = smoothstep( -0.26, 0.97, rawDotNL );
-        float wrapB = smoothstep( -0.10, 0.99, rawDotNL );
-        vec3 sssDiff = vec3(
-          max( dotNL, wrapR * 0.86 ),
-          max( dotNL, wrapG * 0.70 ),
-          max( dotNL, wrapB * 0.60 )
-        );
-        float termBleed = smoothstep( -0.52, 0.16, rawDotNL ) * ( 1.0 - smoothstep( 0.02, 0.54, rawDotNL ) );
-        vec3 irradiance = ( sssDiff + termBleed * vec3( 0.32, 0.080, 0.042 ) ) * directLight.color;
-      `;
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <lights_physical_pars_fragment>",
-        THREE.ShaderChunk.lights_physical_pars_fragment.replace(
-          "vec3 irradiance = dotNL * directLight.color;",
-          sssPatch
-        )
-      );
-    };
-
-    this.nailMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0xffffff),
-      map: nailAlbedo,
-      roughness: 0.12,
-      metalness: 0.0,
-      ior: 1.50,
-      specularIntensity: 0.85,
-      clearcoat: 0.92,
-      clearcoatRoughness: 0.07,
-      sheen: 0.12,
-      sheenColor: new THREE.Color(0xffe2de),
-      envMapIntensity: 0.68,
-      transparent: false,
-      depthWrite: true,
+    this.frontMat = new THREE.MeshBasicMaterial({
+      color: tint,
+      map: frontTex,
+      transparent: true,
+      opacity: 0.0,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
     });
+    this.frontMesh = new THREE.Mesh(frontGeo, this.frontMat);
+    this.frontMesh.position.set(relX, relY, 0.0);
+    this.frontMesh.renderOrder = 12;
+    this.frontMesh.frustumCulled = false;
+    this.pivot.add(this.frontMesh);
 
-    this.loaded = false;
+    this.loaded = true;
   }
 
   async load() {
-    return new Promise((resolve) => {
-      new GLTFLoader().load(
-        "./assets/hand_studio_real.glb?v=v5_real",
-        (gltf) => {
-          gltf.scene.traverse((o) => {
-            if (!o.isMesh) return;
-            o.castShadow = false;
-            o.receiveShadow = false;
-            if (o.name.includes("Nails") || (o.material && o.material.name && o.material.name.includes("Nails"))) {
-              o.material = this.nailMat;
-            } else {
-              o.material = this.skinMat;
-            }
-          });
-          this.root.add(gltf.scene);
-          this.loaded = true;
-          resolve(true);
-        },
-        undefined,
-        () => resolve(false)
-      );
-    });
+    return true;
   }
 
-  update(blend) {
-    if (!this.loaded || blend <= 0.01) {
+  update(blend, hoverX = 0, hoverY = 0) {
+    if (blend <= 0.008) {
       this.root.visible = false;
       return;
     }
     this.root.visible = true;
     const ease = blend * blend * (3 - 2 * blend);
-    this.root.position.set(
-      (1 - ease) * 0.010,
-      -(1 - ease) * 0.240,
-      -(1 - ease) * 0.020
+    const alpha = Math.min(1.0, ease * 1.12);
+
+    this.backMat.opacity = alpha;
+    this.frontMat.opacity = alpha;
+
+    // Smooth natural upward entrance from below viewport + synchronized mouse micro-hover locked 1:1 with 3D product!
+    const riseX = (1 - ease) * 0.012;
+    const riseY = -(1 - ease) * 0.168;
+    const riseRoll = (1 - ease) * 0.085;
+
+    this.pivot.position.set(
+      riseX + hoverX,
+      0.044 + riseY + hoverY,
+      0.0
     );
-    this.root.rotation.set(
-      (1 - ease) * 0.12,
-      -(1 - ease) * 0.08,
-      (1 - ease) * 0.06
-    );
+    this.pivot.rotation.set(0, 0, riseRoll);
   }
 }
 

@@ -9,7 +9,7 @@ import {
   HandRig3D,
   ExplodedHardwareRig,
   RefillSequenceRig,
-} from "./scene-skincare.js?v=v5_real";
+} from "./scene-skincare.js?v=v6_fix2";
 
 // ============================================================================
 // 0. CAD BLUEPRINT PRELOADER
@@ -130,10 +130,20 @@ controls.enabled = false;
 const hemiLight = new THREE.HemisphereLight(0xfffaf8, 0xd8c4bc, 0.72);
 scene.add(hemiLight);
 
-// Exact 1:1 Cycles MorningSun light direction — castShadow disabled since analytic 3-layer bokeh shadow stage eliminates hard PCF cutouts!
+// Exact 1:1 Cycles MorningSun (+0.264, +0.463, +0.846) — casts soft ray-aligned silhouette shadows in Act 1 & Act 7 ("lying" mode), disabled in Act 4 ("standing" mode)!
 const sunKeyLight = new THREE.DirectionalLight(0xfff4ea, 2.15);
 sunKeyLight.position.set(0.264, 0.463, 0.846);
-sunKeyLight.castShadow = false;
+sunKeyLight.castShadow = true;
+sunKeyLight.shadow.mapSize.set(2048, 2048);
+sunKeyLight.shadow.camera.near = 0.05;
+sunKeyLight.shadow.camera.far = 2.2;
+sunKeyLight.shadow.camera.left = -0.22;
+sunKeyLight.shadow.camera.right = 0.22;
+sunKeyLight.shadow.camera.top = 0.22;
+sunKeyLight.shadow.camera.bottom = -0.22;
+sunKeyLight.shadow.bias = -0.0005;
+sunKeyLight.shadow.normalBias = 0.012;
+sunKeyLight.shadow.radius = 8.5;
 scene.add(sunKeyLight);
 
 const chamferFillLight = new THREE.DirectionalLight(0xfffdf9, 1.15);
@@ -463,6 +473,7 @@ const mistMat = new THREE.PointsMaterial({
   depthWrite: false,
 });
 const mistPoints = new THREE.Points(mistGeo, mistMat);
+mistPoints.renderOrder = 20;
 mistPoints.frustumCulled = false;
 scene.add(mistPoints);
 
@@ -579,7 +590,7 @@ Promise.all([
   stageGroup.add(heroUnit.root);
   stageGroup.add(companionUnit.root);
 
-  handRig = new HandRig3D(heroUnit.root);
+  handRig = new HandRig3D(stageGroup);
   explodedRig = new ExplodedHardwareRig(heroUnit.spinGroup, heroUnit.overlayRecords, heroUnit.mats.sideSatinMat);
   refillRig = new RefillSequenceRig(heroUnit.spinGroup, halftoneTex);
 
@@ -1106,10 +1117,10 @@ const TIMELINE_KEYS = [
   [0.000,  0.00, 0.72, 0.080,  0.006, 0.006, 0.006,  -0.004, 0.0152, 0.014,  -1.36,  1.48, -0.38,  1.0, 0.0, 0.0],
   [0.055,  0.00, 0.56, 0.220,  0.002, 0.032, 0.002,  -0.002, 0.0120, 0.006,  -0.68,  1.92, -0.35,  0.0, 0.5, 0.0],
 
-  // ACT 02 [0.092..0.212]: Dead-Center Solo 3D Product (centerLock=1!) -> 360° Spin -> Caught by Real 3D Hand!
-  [0.096,  0.00, 0.0585, 0.46, 0.00, 0.0585, 0.00,    0.000,  0.000, 0.000,  -0.05,  2.50, -0.32,  0.0, 1.0, 0.0],
-  [0.148,  0.00, 0.0380, 0.56, 0.00, 0.0380, 0.00,    0.000, -0.006, 0.000,  -0.05,  2.50, -0.32,  0.0, 1.0, 0.0],
-  [0.204,  0.00, 0.0380, 0.56, 0.00, 0.0380, 0.00,    0.000, -0.006, 0.000,  -0.05,  2.50, -0.32,  0.0, 1.0, 0.0],
+  // ACT 02 [0.092..0.212]: Dead-Center Solo 3D Product -> 360° Spin -> Sub-Pixel Registered Photorealistic Hand PNG Composite!
+  [0.096,  0.00, 0.0585, 0.46, 0.00, 0.0585, 0.00,    0.000,  0.000, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
+  [0.148,  0.00, 0.0440, 0.50, 0.00, 0.0440, 0.00,   -0.004,  0.002, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
+  [0.204,  0.00, 0.0440, 0.50, 0.00, 0.0440, 0.00,   -0.004,  0.002, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
 
   // ACT 03 [0.226..0.376]: CAD Reticle 29mm Slim Profile -> Portal -> Expands 1:1 into Act 4 Vanity!
   [0.226, -0.50, 0.0585, 0.01, 0.00, 0.0585, 0.00,    0.000, 0.000, 0.000,   0.00,  0.00,  0.00,  0.0, 1.0, 0.0],
@@ -1541,15 +1552,17 @@ function animate() {
   updateCyclesBackdropPlates(state.s, climateVis, state.climateTemp);
 
   // ==========================================================================
-  // ACT 2 360° AXIAL PRODUCT SPIN -> CAUGHT BY REAL 3D HAND MODEL!
+  // ACT 2 360° AXIAL PRODUCT SPIN -> CAUGHT BY LAYERED REAL HAND PNG COMPOSITE!
   // ==========================================================================
   let act2SpinAngle = 0;
   if (state.s >= 0.112 && state.s < 0.215) {
     const spinU = smoothStepRange(state.s, 0.114, 0.144);
     act2SpinAngle = spinU * Math.PI * 2.0;
   }
+  const handHoverX = state.handBlend * state.smoothMouseX * 0.0075;
+  const handHoverY = state.handBlend * (-state.smoothMouseY * 0.0055);
   if (handRig) {
-    handRig.update(state.handBlend);
+    handRig.update(state.handBlend, handHoverX, handHoverY);
   }
 
   // ==========================================================================
@@ -1629,6 +1642,7 @@ function animate() {
 
   const isStandingOnTable = state.s >= 0.365 && state.s < 0.495;
   const shadowMode = inRefillAct ? "floating" : (isStandingOnTable ? "standing" : "lying");
+  sunKeyLight.castShadow = (shadowMode === "lying" && shadowVis > 0.02);
   let effShadowAlpha = shadowVis;
   if (inRefillAct) {
     const refillU = THREE.MathUtils.clamp((state.s - 0.580) / 0.100, 0, 1);
@@ -1785,7 +1799,7 @@ function animate() {
 
     heroUnit.spinGroup.rotation.y = act2SpinAngle;
 
-    const floatY = (shadowVis < 0.3 && !inRefillAct) ? Math.sin(elapsed * 1.6) * 0.0020 : 0;
+    const floatY = (shadowVis < 0.3 && !inRefillAct && state.handBlend < 0.05) ? Math.sin(elapsed * 1.6) * 0.0020 : 0;
 
     if (state.sku === "duo" && state.s > 0.87) {
       heroUnit.root.visible = true;
@@ -1800,7 +1814,9 @@ function animate() {
       heroUnit.root.visible = !inAct3Gallery;
       heroUnit.root.scale.setScalar(1);
 
-      const hoverMul = shadowVis > 0.5 ? 0.15 : (state.handBlend > 0.3 ? 1.65 : 1.0);
+      // In Act 2B (handBlend > 0), keep rotation sub-pixel locked to the real hand PNG with only delicate specular shimmer!
+      const freeHoverMul = shadowVis > 0.5 ? 0.15 : 1.0;
+      const hoverMul = THREE.MathUtils.lerp(freeHoverMul, 0.14, state.handBlend);
       heroUnit.root.rotation.set(
         rx + state.smoothMouseY * 0.045 * hoverMul,
         ry + state.smoothMouseX * 0.085 * hoverMul,
@@ -1812,20 +1828,34 @@ function animate() {
       if (centerLock > 0.01 && !inRefillAct) {
         _projVec.set(0, 0.0585, 0).applyEuler(heroUnit.root.rotation);
         cxComp = -_projVec.x * centerLock;
-        cyComp = -( _projVec.y - 0.0585) * centerLock;
+        cyComp = -(_projVec.y - 0.0585) * centerLock;
         czComp = -_projVec.z * centerLock;
       }
 
-      heroUnit.root.position.set(px + cxComp, py + floatY + cyComp, pz + czComp);
+      heroUnit.root.position.set(px + cxComp + handHoverX, py + floatY + cyComp + handHoverY, pz + czComp);
     }
 
     if (effShadowAlpha > 0.01) {
       heroUnit.spinGroup.updateWorldMatrix(true, false);
-      const anchorY = shadowMode === "standing" ? 0.003 : (shadowMode === "floating" ? 0.010 : 0.0585);
-      _projVec.set(0, anchorY, 0).applyMatrix4(heroUnit.spinGroup.matrixWorld);
-      const ax = shadowMode === "floating" ? 0.010 : _projVec.x;
-      const az = shadowMode === "floating" ? 0.000 : _projVec.z;
-      skincareEnv.updateShadowStage(effShadowAlpha, shadowMode, ax, az, heroUnit.root.rotation.y, climateVis, state.climateTemp);
+      if (shadowMode === "floating") {
+        skincareEnv.updateShadowStage(effShadowAlpha, "floating", 0.010, 0.000, 0.0, climateVis, state.climateTemp);
+      } else if (shadowMode === "standing") {
+        // Standing footprint long axis is local X (-0.028 .. +0.028):
+        _projVec.set(-0.028, 0.004, 0).applyMatrix4(heroUnit.spinGroup.matrixWorld);
+        const fx = _projVec.x, fz = _projVec.z;
+        _projVec.set(0.028, 0.004, 0).applyMatrix4(heroUnit.spinGroup.matrixWorld);
+        const bx = _projVec.x, bz = _projVec.z;
+        const standYaw = Math.atan2(-(bz - fz), bx - fx);
+        skincareEnv.updateShadowStage(effShadowAlpha, "standing", (fx + bx) * 0.5, (fz + bz) * 0.5, standYaw, climateVis, state.climateTemp);
+      } else {
+        // Lying footprint long axis is local Y spine (0.010 .. 0.107) — eliminates 90° crossways shadow bug 100%!
+        _projVec.set(0, 0.010, 0).applyMatrix4(heroUnit.spinGroup.matrixWorld);
+        const y0x = _projVec.x, y0z = _projVec.z;
+        _projVec.set(0, 0.107, 0).applyMatrix4(heroUnit.spinGroup.matrixWorld);
+        const y1x = _projVec.x, y1z = _projVec.z;
+        const lyingYaw = Math.atan2(-(y1z - y0z), y1x - y0x);
+        skincareEnv.updateShadowStage(effShadowAlpha, "lying", (y0x + y1x) * 0.5, (y0z + y1z) * 0.5, lyingYaw, 0, 0.5);
+      }
     } else {
       skincareEnv.updateShadowStage(0, shadowMode, 0, 0, 0, 0, 0.5);
     }
