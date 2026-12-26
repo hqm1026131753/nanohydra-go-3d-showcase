@@ -882,14 +882,14 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 }
 .hero-wordmark-wrap {
   position: absolute;
-  top: clamp(56px, 7.8vh, 84px);
+  top: clamp(46px, 7.4vh, 84px);
   left: 2.9vw;
   transform-origin: top left;
   will-change: transform, opacity, filter;
 }
 .hero-colossal {
   font-family: var(--font-display);
-  font-size: clamp(60px, 6.05vw, 124px);
+  font-size: clamp(50px, min(6.05vw, 11.8vh), 124px);
   line-height: 0.94;
   letter-spacing: -0.024em;
   color: #161013;
@@ -924,9 +924,9 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
   left: 65.5vw;
   top: 50%;
   transform: translateY(-48%);
-  max-width: clamp(355px, 26.8vw, 536px);
+  max-width: min(536px, 31vw);
   font-family: var(--font-sans);
-  font-size: clamp(17.5px, 1.32vw, 26.5px);
+  font-size: clamp(15.5px, min(1.32vw, 2.55vh), 26.5px);
   line-height: 1.33;
   font-weight: 600;
   letter-spacing: -0.016em;
@@ -937,9 +937,9 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
   position: absolute;
   left: 3vw;
   bottom: 2.8vh;
-  width: clamp(248px, 15.6vw, 316px);
-  min-height: clamp(252px, 36.2vh, 354px);
-  padding: clamp(20px, 2.3vh, 26px) clamp(20px, 1.25vw, 26px);
+  width: clamp(236px, min(15.6vw, 32vh), 316px);
+  min-height: clamp(208px, 35.5vh, 354px);
+  padding: clamp(16px, 2.2vh, 26px) clamp(18px, 1.25vw, 26px);
   border-radius: 10px;
   background: linear-gradient(
     155deg,
@@ -1019,11 +1019,11 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 }
 .ai-left-title {
   position: absolute;
-  left: 8.5vw;
+  left: clamp(32px, 7.5vw, 9vw);
   top: 50%;
   transform: translateY(-50%);
   font-family: var(--font-display);
-  font-size: clamp(36px, 3.6vw, 54px);
+  font-size: clamp(30px, min(3.6vw, 6.2vh), 54px);
   font-weight: 700;
   line-height: 0.96;
   letter-spacing: -0.028em;
@@ -1031,12 +1031,12 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 }
 .ai-right-copy {
   position: absolute;
-  right: 8.5vw;
+  right: clamp(32px, 7.5vw, 9vw);
   top: 50%;
   transform: translateY(-50%);
-  max-width: 296px;
+  max-width: min(296px, 26vw);
   font-family: var(--font-sans);
-  font-size: clamp(17.5px, 1.4vw, 20.5px);
+  font-size: clamp(15px, min(1.4vw, 2.35vh), 20.5px);
   font-weight: 500;
   line-height: 1.38;
   letter-spacing: -0.01em;
@@ -1058,7 +1058,7 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 
 .ai-powered-head {
   position: absolute;
-  top: 68px;
+  top: clamp(30px, 4.3vh, 52px);
   left: 50%;
   transform: translateX(-50%);
   display: inline-flex;
@@ -1069,31 +1069,31 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 }
 .ai-powered-head h2 {
   font-family: var(--font-display);
-  font-size: clamp(50px, 6.2vw, 90px);
+  font-size: clamp(38px, min(5.4vw, 8.2vh), 80px);
   font-weight: 700;
-  line-height: 0.95;
+  line-height: 0.94;
   letter-spacing: -0.032em;
 }
 .ai-powered-head sup { font-size: 0.42em; font-weight: 700; margin-left: 2px; }
 .ai-sub-tag {
   font-family: var(--font-display);
-  font-size: clamp(14px, 1.35vw, 19px);
+  font-size: clamp(11.5px, min(1.25vw, 1.95vh), 17.5px);
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--accent);
   margin-top: 2px;
-  margin-right: 18px;
+  margin-right: 16px;
 }
 
 .ai-hover-hint-box {
   position: absolute;
-  left: 4.5vw;
-  bottom: 12vh;
-  width: 256px;
+  left: clamp(32px, 4.5vw, 76px);
+  bottom: max(76px, 11.5vh);
+  width: min(256px, 26vw);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 7px;
   color: rgba(250, 241, 236, 0.72);
 }
 .hand-outline-ico { width: 24px; height: 24px; opacity: 0.85; }
@@ -1125,11 +1125,11 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 
 .ai-right-statement {
   position: absolute;
-  right: 5.5vw;
-  bottom: 13vh;
+  right: clamp(32px, 5.2vw, 84px);
+  bottom: max(76px, 12.5vh);
   text-align: right;
   font-family: var(--font-display);
-  font-size: 14.5px;
+  font-size: clamp(12.5px, min(1.05vw, 1.75vh), 15px);
   font-weight: 700;
   line-height: 1.28;
   letter-spacing: 0.02em;
@@ -1149,8 +1149,9 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 
 .portable-left-copy {
   position: absolute;
-  left: 44px;
+  left: clamp(24px, 3.2vw, 52px);
   top: 23.5%;
+  max-width: calc(50vw - 236px);
   z-index: 8;
   color: var(--cream);
   opacity: 0;
@@ -1161,10 +1162,10 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 /* Phase 3A: Shake Body to Switch Modes — Left Editorial & Right 3-Mode Stack */
 .shake-stage-left {
   position: absolute;
-  left: 4.5vw;
+  left: clamp(24px, 4.5vw, 84px);
   top: 50%;
   transform: translateY(-50%);
-  max-width: 332px;
+  max-width: min(332px, calc(50vw - 24vh - 32px));
   z-index: 9;
   color: var(--cream);
   pointer-events: auto;
@@ -1181,20 +1182,20 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 }
 .shake-headline {
   font-family: var(--font-display);
-  font-size: clamp(36px, 3.3vw, 52px);
+  font-size: clamp(28px, min(3.3vw, 5.6vh), 52px);
   font-weight: 700;
   line-height: 0.98;
   letter-spacing: -0.032em;
   color: var(--cream);
-  margin: 0 0 14px;
+  margin: 0 0 clamp(10px, 1.5vh, 14px);
 }
 .shake-desc {
   font-family: var(--font-sans);
-  font-size: clamp(13.5px, 1.02vw, 15.5px);
+  font-size: clamp(12.5px, min(1.02vw, 1.75vh), 15.5px);
   font-weight: 400;
-  line-height: 1.52;
+  line-height: 1.50;
   color: rgba(250, 241, 236, 0.78);
-  margin: 0 0 22px;
+  margin: 0 0 clamp(14px, 2.3vh, 22px);
 }
 .shake-cta-row {
   display: flex;
@@ -1240,13 +1241,13 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 
 .shake-stage-right {
   position: absolute;
-  right: 4.5vw;
+  right: clamp(24px, 4.5vw, 84px);
   top: 50%;
   transform: translateY(-50%);
-  width: 262px;
+  width: min(262px, calc(50vw - 24vh - 32px));
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: clamp(7px, 1.1vh, 10px);
   z-index: 9;
   pointer-events: auto;
   will-change: transform, opacity;
@@ -1607,8 +1608,8 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
   top: 0;
   bottom: 0;
   left: 0;
-  width: 356px;
-  padding: 88px 30px 28px;
+  width: clamp(308px, 24vw, 356px);
+  padding: clamp(62px, 9.2vh, 88px) clamp(20px, 2vw, 30px) clamp(18px, 2.8vh, 28px);
   background: linear-gradient(180deg, rgba(32, 22, 24, 0.78) 0%, rgba(46, 32, 28, 0.82) 100%);
   backdrop-filter: blur(28px) saturate(145%);
   border-right: 1px solid rgba(255, 255, 255, 0.09);
@@ -1621,13 +1622,13 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 }
 .rail-icon-circle {
   position: relative;
-  width: 48px;
-  height: 48px;
+  width: clamp(38px, 5.2vh, 48px);
+  height: clamp(38px, 5.2vh, 48px);
   border-radius: 50%;
   background: rgba(250, 241, 236, 0.12);
   border: 1px solid rgba(250, 241, 236, 0.22);
   overflow: hidden;
-  margin-bottom: 24px;
+  margin-bottom: clamp(12px, 2.4vh, 24px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1645,7 +1646,7 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
   will-change: transform, opacity;
 }
 
-.rail-slides-viewport { position: relative; min-height: 290px; }
+.rail-slides-viewport { position: relative; min-height: clamp(230px, 32vh, 290px); }
 .rail-slide { position: absolute; top: 0; left: 0; right: 0; will-change: transform, opacity, filter; }
 .rail-kicker {
   font-family: var(--font-display);
@@ -1653,18 +1654,18 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--cream);
-  margin-bottom: 12px;
+  margin-bottom: clamp(7px, 1.2vh, 12px);
 }
 .rail-desc {
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: clamp(12.5px, 1.55vh, 14px);
   font-weight: 400;
-  line-height: 1.52;
+  line-height: 1.48;
   color: rgba(250, 241, 236, 0.84);
-  margin-bottom: 20px;
+  margin-bottom: clamp(12px, 2.0vh, 20px);
 }
 .rail-widget {
-  padding: 14px;
+  padding: clamp(10px, 1.5vh, 14px);
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1685,13 +1686,13 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 .rw-m.active { background: var(--cream); color: #191115; border-color: var(--cream); }
 .rw-stat-row { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; margin-top: 8px; color: #7ef2ff; }
 
-.rail-foot-stack { position: relative; height: 76px; margin: 16px 0 10px; }
+.rail-foot-stack { position: relative; height: clamp(56px, 8.2vh, 76px); margin: clamp(10px, 1.6vh, 16px) 0 8px; }
 .rail-big-foot {
   position: absolute;
   inset: 0;
   text-align: right;
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: clamp(20px, 2.8vh, 26px);
   font-weight: 700;
   line-height: 1.04;
   letter-spacing: -0.025em;
@@ -1704,10 +1705,10 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 /* Act 4 Right-Side Cold/Hot Climate Slider */
 .spectral-slider-wrap {
   position: absolute;
-  right: 30px;
-  top: 50%;
+  right: clamp(20px, 2.2vw, 32px);
+  top: 47.5%;
   transform: translateY(-50%) translateX(22px);
-  height: 404px;
+  height: clamp(256px, 44vh, 404px);
   padding: 14px 14px;
   border-radius: 14px;
   background: rgba(16, 11, 15, 0.68);
@@ -1836,9 +1837,9 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 .refill-header-block,
 .vanity-return-head {
   position: absolute;
-  top: 78px;
-  left: 48px;
-  max-width: 400px;
+  top: clamp(56px, 8.2vh, 80px);
+  left: clamp(28px, 3.4vw, 48px);
+  max-width: min(400px, 31vw);
   color: #221418;
 }
 .eyebrow-caps {
@@ -1851,26 +1852,28 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 }
 .section-display {
   font-family: var(--font-display);
-  font-size: clamp(34px, 3.8vw, 54px);
+  font-size: clamp(28px, min(3.6vw, 5.8vh), 54px);
   font-weight: 800;
-  line-height: 0.92;
+  line-height: 0.94;
   letter-spacing: -0.03em;
   text-transform: uppercase;
-  margin-bottom: 12px;
+  margin-bottom: clamp(8px, 1.3vh, 12px);
 }
 .section-sub {
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: clamp(13px, min(1.05vw, 1.75vh), 15px);
   font-weight: 500;
-  line-height: 1.48;
+  line-height: 1.46;
   opacity: 0.88;
 }
 
 .refill-timeline-bar {
   position: absolute;
   left: 50%;
-  bottom: 72px;
+  bottom: clamp(54px, 7.6vh, 72px);
   transform: translateX(-50%);
+  max-width: 94vw;
+  overflow-x: auto;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -1902,11 +1905,11 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 /* Act 6 Right-Side Skincare Formulation Atelier Card */
 .atelier-spec-card {
   position: absolute;
-  right: 48px;
+  right: clamp(28px, 3.4vw, 48px);
   top: 50%;
   transform: translateY(-50%);
-  width: 268px;
-  padding: 18px 20px;
+  width: clamp(232px, 19vw, 268px);
+  padding: clamp(14px, 2.0vh, 18px) clamp(16px, 1.5vw, 20px);
   border-radius: 12px;
   background: rgba(255, 250, 248, 0.72);
   backdrop-filter: blur(18px) saturate(140%);
@@ -1956,32 +1959,34 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 /* Act 5 Pure Studio CAD Stage Typography & Bottom Selector (1:1 Fig 3!) */
 .cad-stage-head {
   position: absolute;
-  top: 66px;
-  left: 44px;
-  max-width: 560px;
+  top: clamp(48px, 6.8vh, 66px);
+  left: clamp(28px, 3.2vw, 44px);
+  max-width: min(560px, 52vw);
   color: #1c1317;
   will-change: transform, opacity;
 }
 .cad-stage-title {
   font-family: var(--font-display);
-  font-size: clamp(26px, 2.8vw, 38px);
+  font-size: clamp(22px, min(2.8vw, 4.3vh), 38px);
   font-weight: 800;
   letter-spacing: -0.028em;
   line-height: 1.02;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 .cad-stage-sub {
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: clamp(12px, min(1.0vw, 1.6vh), 13.5px);
   font-weight: 500;
   color: rgba(28, 19, 23, 0.68);
-  line-height: 1.42;
+  line-height: 1.40;
 }
 .cad-bottom-bar {
   position: absolute;
   left: 50%;
-  bottom: 26px;
+  bottom: clamp(18px, 2.8vh, 26px);
   transform: translateX(-50%);
+  max-width: 94vw;
+  overflow-x: auto;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -2012,8 +2017,8 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 
 .vanity-return-pills {
   position: absolute;
-  left: 48px;
-  bottom: 68px;
+  left: clamp(28px, 3.4vw, 48px);
+  bottom: clamp(54px, 7.6vh, 68px);
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -2099,9 +2104,9 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 /* ========================================================================= */
 .eco-header-row {
   position: absolute;
-  top: 68px;
-  left: 48px;
-  right: 48px;
+  top: clamp(50px, 7.2vh, 68px);
+  left: clamp(28px, 3.4vw, 48px);
+  right: clamp(28px, 3.4vw, 48px);
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -2110,7 +2115,7 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 }
 .eco-giant-word {
   font-family: var(--font-display);
-  font-size: clamp(46px, 6.4vw, 90px);
+  font-size: clamp(38px, min(6.2vw, 9.2vh), 90px);
   font-weight: 800;
   line-height: 0.88;
   letter-spacing: -0.04em;
@@ -2127,17 +2132,17 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-.coral-strip { font-size: 11.5px; letter-spacing: 0.05em; }
+.coral-strip { font-size: clamp(10px, 1.3vh, 11.5px); letter-spacing: 0.05em; }
 
 .eco-cards-grid {
   position: absolute;
-  left: 48px;
-  right: 48px;
-  bottom: 34px;
-  top: 184px;
+  left: clamp(28px, 3.4vw, 48px);
+  right: clamp(28px, 3.4vw, 48px);
+  bottom: clamp(22px, 3.6vh, 34px);
+  top: clamp(128px, 19.5vh, 184px);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  gap: clamp(14px, 1.4vw, 20px);
 }
 .eco-card.is-campaign-poster {
   border-radius: 6px;
@@ -2215,7 +2220,7 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
 .cp-hero-metric strong {
   display: block;
   font-family: var(--font-display);
-  font-size: clamp(46px, 4.4vw, 68px);
+  font-size: clamp(34px, min(4.2vw, 6.4vh), 68px);
   font-weight: 800;
   line-height: 0.90;
   letter-spacing: -0.035em;
@@ -2237,18 +2242,18 @@ body.video-open #video-overlay { opacity: 1; visibility: visible; }
   color: rgba(255, 246, 242, 0.88);
 }
 .cp-caption {
-  padding: 16px 20px 18px;
+  padding: clamp(11px, 1.7vh, 16px) clamp(14px, 1.4vw, 20px) clamp(12px, 1.8vh, 18px);
   background: #fbf5f2;
 }
 .cp-caption h4 {
-  font-size: 12px;
-  line-height: 1.55;
-  margin-bottom: 8px;
+  font-size: clamp(11px, 1.35vh, 12px);
+  line-height: 1.50;
+  margin-bottom: 6px;
 }
 .cp-caption p {
-  font-size: 13px;
+  font-size: clamp(11.5px, 1.45vh, 13px);
   font-weight: 500;
-  line-height: 1.48;
+  line-height: 1.44;
   color: #2c1b20;
 }
 
@@ -2359,10 +2364,11 @@ body.cmf-open .fis-right-note { opacity: 0.05; }
 
 .oryzo-review-row {
   display: grid;
-  grid-template-columns: minmax(280px, 34%) 1fr minmax(260px, 30%);
+  grid-template-columns: minmax(240px, 33%) minmax(200px, 26vh) minmax(220px, 30%);
+  justify-content: space-between;
   align-items: stretch;
-  min-height: 286px;
-  padding: 24px 0;
+  min-height: clamp(232px, 30vh, 286px);
+  padding: clamp(18px, 2.6vh, 24px) 0;
   opacity: 0.28;
   transition: opacity 0.38s ease;
 }
@@ -2770,6 +2776,43 @@ body[data-sku="white"] .cas-edition-card.active {
 .cmf-code { font-family: var(--font-sans); font-size: 10px; font-weight: 800; white-space: nowrap; }
 .cmf-finish { font-size: 10px; color: rgba(250, 241, 236, 0.8); white-space: nowrap; }
 .cmf-part { font-family: var(--font-sans); font-size: 9px; color: rgba(250, 241, 236, 0.52); white-space: nowrap; }
+
+/* Short-Height Desktop / 125%-150% Scaled Laptop Guard (e.g. 1366x660, 1536x730, 1920x800) */
+@media (max-height: 780px) {
+  .shake-mode-card {
+    padding: 8px 12px;
+    gap: 10px;
+  }
+  .smc-icon {
+    width: 31px;
+    height: 31px;
+  }
+  .smc-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+  .smc-meta strong {
+    font-size: 14.5px;
+  }
+  .reticle-imu-tag {
+    top: -21px;
+    font-size: 8.5px;
+  }
+  .reticle-live-mode {
+    bottom: -31px;
+    padding: 4px 12px;
+    font-size: 9px;
+  }
+  .scroll-prompt {
+    bottom: 14px;
+  }
+  #floating-sku-bar {
+    bottom: 16px;
+  }
+  .features-math-hud {
+    bottom: 14px;
+  }
+}
 
 @media (max-width: 960px) {
   .eco-cards-grid,

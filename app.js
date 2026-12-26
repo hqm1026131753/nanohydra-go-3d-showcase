@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { OledDisplayController } from "./oled-ui.js?v=v17_capsule_cad";
-import { TactileSoundEngine } from "./sound-fx.js?v=v17_capsule_cad";
+import { OledDisplayController } from "./oled-ui.js?v=v18_responsive_pc";
+import { TactileSoundEngine } from "./sound-fx.js?v=v18_responsive_pc";
 import {
   createSkincareStudioEnvironment,
   HandRig3D,
@@ -1073,8 +1073,8 @@ function updateCmfLines() {
     const ax = (_projVec.x * 0.5 + 0.5) * W, ay = (-_projVec.y * 0.5 + 0.5) * H;
     const isLeft = item.side === "left";
     const slot = isLeft ? lIdx++ : rIdx++;
-    const cardX = isLeft ? Math.max(40, W * 0.5 - 380) : Math.min(W - 240, W * 0.5 + 178);
-    const cardY = Math.round(H * 0.22 + slot * 96);
+    const cardX = isLeft ? Math.max(28, W * 0.5 - Math.max(340, H * 0.38)) : Math.min(W - 228, W * 0.5 + Math.max(168, H * 0.19));
+    const cardY = Math.round(H * 0.20 + slot * Math.min(96, H * 0.112));
     card.style.left = `${cardX}px`; card.style.top = `${cardY}px`;
     const ex = isLeft ? cardX + 206 : cardX, ey = cardY + 24, kx = isLeft ? ex + 22 : ex - 22;
     path.setAttribute("points", `${ex},${ey} ${kx},${ey} ${ax},${ay}`);
@@ -1257,8 +1257,8 @@ const TIMELINE_KEYS = [
 
   // ACT 02 [0.092..0.212]: Dead-Center Solo 3D Product -> 360° Spin -> Sub-Pixel Registered Photorealistic Hand PNG Composite!
   [0.096,  0.00, 0.0585, 0.46, 0.00, 0.0585, 0.00,    0.000,  0.000, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
-  [0.148,  0.00, 0.0440, 0.50, 0.00, 0.0440, 0.00,   -0.004,  0.002, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
-  [0.204,  0.00, 0.0440, 0.50, 0.00, 0.0440, 0.00,   -0.004,  0.002, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
+  [0.148,  0.00, 0.0510, 0.50, 0.00, 0.0510, 0.00,   -0.004,  0.002, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
+  [0.204,  0.00, 0.0510, 0.50, 0.00, 0.0510, 0.00,   -0.004,  0.002, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
 
   // ACT 03 [0.220..0.376]: Phase 3A Exact 55.6vh Symmetric Front Capsule Alignment -> Phase 3B Magnifier Portal -> Act 4 Vanity!
   [0.222, -0.455, 0.0587, 0.000, 0.00, 0.0587, 0.00,   0.000, 0.000, 0.000,   0.00,  0.00,  0.00,  0.0, 1.0, 0.0],
@@ -1738,6 +1738,25 @@ function animate() {
   }
 
   updateCyclesBackdropPlates(state.s, climateVis, state.climateTemp);
+
+  // Exact Projective Cover-FOV Compensation on Wide (>16:9) Monitors during 16:9 Cycles Plate Acts!
+  // Keeps the 3D NanoHydra Go 100% locked to the raytraced leather tray across 1920x895, 1536x730, and 2560x1080,
+  // while keeping strictly 26.0 deg vertical FOV in Act 2 Hand, Act 3 Capsule CAD, Act 5 Explosion & Act 9!
+  const plateLock = Math.max(
+    1 - smoothStepRange(state.s, 0.018, 0.084),
+    smoothStepRange(state.s, 0.354, 0.372) * (1 - smoothStepRange(state.s, 0.484, 0.498)),
+    smoothStepRange(state.s, 0.572, 0.586) * (1 - smoothStepRange(state.s, 0.740, 0.754)),
+    smoothStepRange(state.s, 0.748, 0.760) * (1 - smoothStepRange(state.s, 0.800, 0.814))
+  );
+  const wideCoverScale = THREE.MathUtils.clamp(camera.aspect / (16 / 9), 1.0, 1.34);
+  const plateMatchedFov = THREE.MathUtils.radToDeg(
+    2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(13)) / wideCoverScale)
+  );
+  const desiredFov = THREE.MathUtils.lerp(26.0, plateMatchedFov, plateLock);
+  if (Math.abs(camera.fov - desiredFov) > 0.005) {
+    camera.fov = desiredFov;
+    camera.updateProjectionMatrix();
+  }
 
   // ==========================================================================
   // ACT 2 360° AXIAL PRODUCT SPIN -> CAUGHT BY LAYERED REAL HAND PNG COMPOSITE!
