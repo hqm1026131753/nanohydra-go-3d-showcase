@@ -46,6 +46,46 @@ export class TactileSoundEngine {
     this.playClick(freqs[index % 3] || 960, 0.045, 0.075);
   }
 
+  // Built-in G-Sensor Wrist Shake -> Soft Motion Whoosh + Crisp Haptic Detent Chime
+  playShakeSwitch(index = 0) {
+    const ctx = this._ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // 1. Soft physical wrist-tilt air whoosh (filtered short noise)
+    const len = Math.floor(ctx.sampleRate * 0.11);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(380, now);
+    bp.frequency.exponentialRampToValueAtTime(1150, now + 0.09);
+    bp.Q.value = 1.6;
+    const wg = ctx.createGain();
+    wg.gain.setValueAtTime(0.036, now);
+    wg.gain.exponentialRampToValueAtTime(0.0001, now + 0.105);
+    src.connect(bp).connect(wg).connect(ctx.destination);
+    src.start(now);
+
+    // 2. Crisp IMU sensor detent + crystalline mode confirmation note at +52ms
+    const freqs = [880, 1046.5, 1318.5];
+    const f = freqs[((index % 3) + 3) % 3] || 988;
+    const t2 = now + 0.052;
+    const o1 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    o1.type = "sine";
+    o1.frequency.setValueAtTime(f * 0.75, t2);
+    o1.frequency.exponentialRampToValueAtTime(f, t2 + 0.065);
+    g1.gain.setValueAtTime(0.065, t2);
+    g1.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.09);
+    o1.connect(g1).connect(ctx.destination);
+    o1.start(t2);
+    o1.stop(t2 + 0.095);
+  }
+
   // Step 2: Click Front Concave Circular [ O ] Button to Toggle Mist
   playOButtonToggle(active) {
     const ctx = this._ensure();

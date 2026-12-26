@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { OledDisplayController } from "./oled-ui.js?v=v3_oryzo";
-import { TactileSoundEngine } from "./sound-fx.js?v=v3_oryzo";
+import { OledDisplayController } from "./oled-ui.js?v=v16_shake_polish";
+import { TactileSoundEngine } from "./sound-fx.js?v=v16_shake_polish";
 import {
   createSkincareStudioEnvironment,
   HandRig3D,
@@ -264,13 +264,32 @@ const sandNormTex = loadGlbTex("./assets/anodized_sandblast_normal.png", { srgb:
 const nozNormTex = loadGlbTex("./assets/nozzle_radial_normal.png", { srgb: false });
 
 const btnOCanvas = document.createElement("canvas");
-btnOCanvas.width = 256; btnOCanvas.height = 256;
+btnOCanvas.width = 512; btnOCanvas.height = 512;
 const bctx = btnOCanvas.getContext("2d");
-bctx.fillStyle = "#000000"; bctx.fillRect(0, 0, 256, 256);
-bctx.strokeStyle = "#eef3fa"; bctx.lineWidth = 7.5;
-bctx.beginPath(); bctx.arc(128, 128, 54, 0, Math.PI * 2); bctx.stroke();
+bctx.fillStyle = "#000000"; bctx.fillRect(0, 0, 512, 512);
+bctx.strokeStyle = "#eef3fa"; bctx.lineWidth = 14.5;
+bctx.beginPath(); bctx.arc(256, 256, 110, 0, Math.PI * 2); bctx.stroke();
 const btnOTex = new THREE.CanvasTexture(btnOCanvas);
 btnOTex.flipY = false; btnOTex.colorSpace = THREE.SRGBColorSpace;
+btnOTex.anisotropy = 8;
+
+// Authentic 19-Pinhole ToF Automatic Distance Sensor Rosette on Lower Front Spine (below [O] bezel)
+const sensorCanvas = document.createElement("canvas");
+sensorCanvas.width = 256; sensorCanvas.height = 256;
+const sctx = sensorCanvas.getContext("2d");
+sctx.clearRect(0, 0, 256, 256);
+sctx.fillStyle = "#ffffff";
+sctx.beginPath(); sctx.arc(128, 128, 12.5, 0, Math.PI * 2); sctx.fill();
+for (let k = 0; k < 6; k++) {
+  const a = (k / 6) * Math.PI * 2;
+  sctx.beginPath(); sctx.arc(128 + Math.cos(a) * 44, 128 + Math.sin(a) * 44, 11.5, 0, Math.PI * 2); sctx.fill();
+}
+for (let k = 0; k < 12; k++) {
+  const a = (k / 12) * Math.PI * 2 + Math.PI / 12;
+  sctx.beginPath(); sctx.arc(128 + Math.cos(a) * 86, 128 + Math.sin(a) * 86, 10.5, 0, Math.PI * 2); sctx.fill();
+}
+const sensorAlphaTex = new THREE.CanvasTexture(sensorCanvas);
+sensorAlphaTex.colorSpace = THREE.NoColorSpace;
 
 function createSopV32Materials(palKey) {
   const spec = SKU_SPECS[palKey];
@@ -364,10 +383,20 @@ function createSopV32Materials(palKey) {
   });
   const bezelMat = new THREE.MeshPhysicalMaterial({ color: 0x040406, roughness: 0.16, clearcoat: 0.4 });
   const internalMat = new THREE.MeshStandardMaterial({ color: 0xc8cdd6, metalness: 0.65, roughness: 0.32 });
+  const sensorMat = new THREE.MeshStandardMaterial({
+    color: palKey === "white" ? 0x9b8e7e : 0xb46269,
+    roughness: 0.55,
+    metalness: 0.15,
+    alphaMap: sensorAlphaTex,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+  });
 
   return {
     midframeMat, sideSatinMat, logoMat, crownMat, tankMat,
-    stickerMat, chamberMat, podInnerMat, oledMat, btnOMat, steelMat, bezelMat, internalMat,
+    stickerMat, chamberMat, podInnerMat, oledMat, btnOMat, steelMat, bezelMat, internalMat, sensorMat,
   };
 }
 
@@ -393,7 +422,13 @@ function buildDeviceInstance(gltfScene, palKey, interactive = false) {
   spinGroup.add(bayLight);
 
   const overlayRecords = [];
-  const refs = { root, spinGroup, mats, bayLight, overlayRecords, podGroup: null, crownBtn: null, btnO: null };
+  const sensorDecal = new THREE.Mesh(new THREE.PlaneGeometry(0.0032, 0.0032), mats.sensorMat);
+  sensorDecal.position.set(-0.02945, 0.0248, 0.0);
+  sensorDecal.rotation.y = -Math.PI * 0.5;
+  sensorDecal.renderOrder = 3;
+  spinGroup.add(sensorDecal);
+
+  const refs = { root, spinGroup, mats, bayLight, overlayRecords, sensorDecal, podGroup: null, crownBtn: null, btnO: null };
   const toOverlay = [];
 
   spinGroup.traverse((obj) => {
@@ -406,9 +441,11 @@ function buildDeviceInstance(gltfScene, palKey, interactive = false) {
     if (nm === "Anodized_Midframe" || nm === "Outer_Shell" || nm === "Pod_Collar") {
       obj.material = mats.midframeMat;
       if (interactive && nm === "Pod_Collar") { obj.userData.action = "pod"; clickableMeshes.push(obj); }
+      else if (interactive && nm === "Anodized_Midframe") { obj.userData.action = "shake-body"; clickableMeshes.push(obj); }
     } else if (nm === "Side_Panel_A" || nm === "Side_Panel_B") {
       obj.material = mats.sideSatinMat;
       toOverlay.push({ mesh: obj, mat: mats.logoMat });
+      if (interactive) { obj.userData.action = "shake-body"; clickableMeshes.push(obj); }
     } else if (nm === "OLED_Screen") {
       obj.material = mats.oledMat;
       if (interactive) { obj.userData.action = "select-mode"; clickableMeshes.push(obj); }
@@ -454,7 +491,10 @@ const mistGeo = new THREE.BufferGeometry();
 const mistPos = new Float32Array(MIST_COUNT * 3);
 const mistVel = new Float32Array(MIST_COUNT * 3);
 const mistLife = new Float32Array(MIST_COUNT);
-for (let i = 0; i < MIST_COUNT; i++) mistLife[i] = -1;
+for (let i = 0; i < MIST_COUNT; i++) {
+  mistLife[i] = -1;
+  mistPos[i * 3 + 1] = -999;
+}
 mistGeo.setAttribute("position", new THREE.BufferAttribute(mistPos, 3));
 
 const spCan = document.createElement("canvas");
@@ -612,18 +652,81 @@ Promise.all([
 });
 
 // ============================================================================
-// 5. HARDWARE INTERACTIONS
+// 5. HARDWARE INTERACTIONS & G-SENSOR SHAKE-TO-SWITCH ENGINE
 // ============================================================================
-function selectUiMode(mode, silent = false) {
-  oled.setMode(mode);
-  const idx = ["hydrate", "infuse", "clean"].indexOf(mode);
+const MODE_ORDER = ["hydrate", "infuse", "clean"];
+const MODE_RETICLE_TITLES = {
+  hydrate: "01 / 03 · HYDRATE",
+  infuse: "02 / 03 · INFUSE",
+  clean: "03 / 03 · CLEAN",
+};
+
+const shakeState = {
+  active: false,
+  t: 0,
+  duration: 0.82,
+  dir: 1,
+  switchedMidway: false,
+  pendingMode: null,
+  lastScrollBucket: 0,
+  wasInShakeZone: false,
+  idleDemoTimer: 0,
+  lastMoveX: null,
+  lastMoveT: 0,
+  cooldownUntil: 0,
+};
+
+function clearMistParticles() {
+  for (let i = 0; i < MIST_COUNT; i++) {
+    mistLife[i] = -1;
+    mistPos[i * 3 + 1] = -999;
+  }
+  mistPoints.visible = false;
+  mistGeo.attributes.position.needsUpdate = true;
+}
+
+function selectUiMode(mode, silent = false, slideDir = 0) {
+  oled.setMode(mode, slideDir);
+  const idx = MODE_ORDER.indexOf(mode);
   if (!silent) sfx.playModeSelect(idx);
   document.querySelectorAll("[data-ui-mode]").forEach((b) => b.classList.toggle("active", b.dataset.uiMode === mode));
+  document.querySelectorAll("[data-shake-mode]").forEach((b) => b.classList.toggle("active", b.dataset.shakeMode === mode));
+  const rlmTxt = document.getElementById("reticle-live-mode-txt");
+  if (rlmTxt && MODE_RETICLE_TITLES[mode]) rlmTxt.textContent = MODE_RETICLE_TITLES[mode];
   const inl = document.getElementById("inline-mode-lbl");
   if (inl) inl.textContent = mode.toUpperCase();
   const handBadge = document.getElementById("hand-oled-badge");
   if (handBadge) handBadge.textContent = mode.toUpperCase();
   if (!silent) showTelemetry(`[ MODE: ${mode.toUpperCase()} · CLICK [ O ] TO MIST ]`);
+}
+
+function triggerDeviceShake(targetMode = null, dirHint = 0, silentToast = false) {
+  const curIdx = MODE_ORDER.indexOf(oled.currentMode);
+  const nextMode = targetMode && MODE_ORDER.includes(targetMode)
+    ? targetMode
+    : MODE_ORDER[(curIdx + 1) % MODE_ORDER.length];
+  const nextIdx = MODE_ORDER.indexOf(nextMode);
+
+  shakeState.dir = dirHint !== 0 ? Math.sign(dirHint) : -shakeState.dir;
+  shakeState.active = true;
+  shakeState.t = 0;
+  shakeState.idleDemoTimer = 0;
+  shakeState.switchedMidway = false;
+  shakeState.pendingMode = nextMode;
+
+  if (state.spraying && state.s >= 0.215 && state.s < 0.290) {
+    setMistActive(false, false);
+  }
+
+  if (!silentToast) sfx.playShakeSwitch(nextIdx);
+  const rlm = document.getElementById("reticle-live-mode");
+  if (rlm) {
+    rlm.classList.add("is-pulsing");
+    setTimeout(() => rlm.classList.remove("is-pulsing"), 380);
+  }
+  if (!silentToast) {
+    showTelemetry(`[ G-SENSOR SHAKE -> ${MODE_RETICLE_TITLES[nextMode]} ]`);
+  }
 }
 
 function setMistActive(nextActive, fromUser = true) {
@@ -709,6 +812,7 @@ function applySkuMode(sku) {
     heroUnit.mats.stickerMat.color.copy(spec.stickerColor);
     heroUnit.mats.chamberMat.emissive.copy(spec.chamberGlow);
     heroUnit.mats.podInnerMat.emissive.copy(spec.chamberGlow);
+    heroUnit.mats.sensorMat.color.setHex(activeKey === "white" ? 0x9b8e7e : 0xb46269);
     heroUnit.bayLight.color.copy(spec.chamberGlow);
     companionUnit.root.visible = sku === "duo";
     if (sku === "duo") state.showCmf = false;
@@ -1005,6 +1109,10 @@ document.getElementById("right-model-tab")?.addEventListener("click", () => jump
 
 document.querySelectorAll("[data-sku-btn]").forEach((b) => b.addEventListener("click", () => applySkuMode(b.dataset.skuBtn)));
 document.querySelectorAll("[data-ui-mode]").forEach((b) => b.addEventListener("click", () => selectUiMode(b.dataset.uiMode)));
+document.querySelectorAll("[data-shake-mode]").forEach((b) => {
+  b.addEventListener("click", () => triggerDeviceShake(b.dataset.shakeMode, 0, false));
+});
+document.getElementById("btn-trigger-shake")?.addEventListener("click", () => triggerDeviceShake(null, 0, false));
 document.querySelectorAll(".js-mist-toggle").forEach((b) => b.addEventListener("click", () => toggleMist()));
 document.querySelectorAll(".js-top-latch-btn").forEach((b) => b.addEventListener("click", () => triggerTopLatchEject()));
 
@@ -1047,7 +1155,8 @@ const pointer = new THREE.Vector2(-9, -9);
 let hoveredAction = null;
 let downPos = { x: 0, y: 0 };
 const ACTION_LABELS = {
-  "select-mode": "[ OLED ] CLICK TO SWITCH MODE",
+  "select-mode": "[ OLED ] CLICK OR SHAKE TO SWITCH MODE",
+  "shake-body": "[ G-SENSOR ] CLICK TO SHAKE & SWITCH MODE",
   "toggle-mist": "[ O-KEY ] CLICK TO START / STOP MIST",
   "top-latch": "[ TOP KEY ] PRESS TO POP SERUM POD",
   "pod": "[ SERUM POD ] CLICK TO SNAP / EJECT",
@@ -1058,10 +1167,30 @@ window.addEventListener("pointermove", (e) => {
   state.mouseY = (e.clientY / window.innerHeight) * 2 - 1;
   pointer.set(state.mouseX, -state.mouseY);
 
+  const inAct3ShakeZone = state.s >= 0.216 && state.s < 0.284;
+
+  // Interactive Cursor-Flick Gesture across the Center CAD Reticle in Act 3A
+  const nowMs = performance.now();
+  if (inAct3ShakeZone && Math.abs(e.clientX - window.innerWidth * 0.5) < 250 && Math.abs(e.clientY - window.innerHeight * 0.5) < 235) {
+    if (shakeState.lastMoveX !== null) {
+      const dtMs = Math.max(8, nowMs - shakeState.lastMoveT);
+      const vx = ((e.clientX - shakeState.lastMoveX) / dtMs) * 1000;
+      if (Math.abs(vx) > 1350 && nowMs > shakeState.cooldownUntil) {
+        shakeState.cooldownUntil = nowMs + 620;
+        triggerDeviceShake(null, Math.sign(vx), false);
+      }
+    }
+    shakeState.lastMoveX = e.clientX;
+    shakeState.lastMoveT = nowMs;
+  } else {
+    shakeState.lastMoveX = null;
+  }
+
   if (e.target === canvas && clickableMeshes.length && (state.s < 0.808 || state.s > 0.888)) {
     raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObjects(clickableMeshes, false);
-    hoveredAction = hits.length ? hits[0].object.userData.action : null;
+    const rawAct = hits.length ? hits[0].object.userData.action : null;
+    hoveredAction = (rawAct === "shake-body" && !inAct3ShakeZone) ? null : rawAct;
   } else {
     hoveredAction = null;
   }
@@ -1080,9 +1209,16 @@ window.addEventListener("pointermove", (e) => {
 canvas.addEventListener("pointerdown", (e) => { downPos = { x: e.clientX, y: e.clientY }; });
 canvas.addEventListener("pointerup", (e) => {
   if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 6 && hoveredAction) {
-    if (hoveredAction === "select-mode") selectUiMode(oled.cycleMode());
-    else if (hoveredAction === "toggle-mist") toggleMist();
-    else if (hoveredAction === "top-latch" || hoveredAction === "pod") triggerTopLatchEject();
+    const inAct3ShakeZone = state.s >= 0.216 && state.s < 0.284;
+    if (hoveredAction === "shake-body" || (hoveredAction === "select-mode" && inAct3ShakeZone)) {
+      triggerDeviceShake(null, 0, false);
+    } else if (hoveredAction === "select-mode") {
+      selectUiMode(oled.cycleMode(1));
+    } else if (hoveredAction === "toggle-mist") {
+      toggleMist();
+    } else if (hoveredAction === "top-latch" || hoveredAction === "pod") {
+      triggerTopLatchEject();
+    }
   }
 });
 
@@ -1124,10 +1260,11 @@ const TIMELINE_KEYS = [
   [0.148,  0.00, 0.0440, 0.50, 0.00, 0.0440, 0.00,   -0.004,  0.002, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
   [0.204,  0.00, 0.0440, 0.50, 0.00, 0.0440, 0.00,   -0.004,  0.002, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
 
-  // ACT 03 [0.226..0.376]: CAD Reticle 29mm Slim Profile -> Portal -> Expands 1:1 into Act 4 Vanity!
-  [0.226, -0.50, 0.0585, 0.01, 0.00, 0.0585, 0.00,    0.000, 0.000, 0.000,   0.00,  0.00,  0.00,  0.0, 1.0, 0.0],
-  [0.264, -0.48, 0.0585, 0.14, 0.00, 0.0585, 0.00,    0.000, 0.000, 0.000,   0.02,  0.34, -0.10,  0.0, 1.0, 0.0],
-  [0.374, -0.34, 0.078,  0.41, -0.03, 0.066, -0.02,   0.022, 0.003, 0.000,   0.01,  0.24,  0.00,  1.0, 0.0, 0.0],
+  // ACT 03 [0.220..0.376]: Phase 3A Close-Up Shake-to-Switch OLED Showcase -> Phase 3B Magnifier Portal -> Act 4 Vanity!
+  [0.222, -0.415, 0.0615, 0.008, 0.00, 0.0605, 0.00,   0.000, 0.000, 0.000,   0.00,  0.00,  0.00,  0.0, 1.0, 0.0],
+  [0.278, -0.415, 0.0615, 0.016, 0.00, 0.0605, 0.00,   0.000, 0.000, 0.000,   0.00,  0.03, -0.01,  0.0, 1.0, 0.0],
+  [0.296, -0.48,  0.0585, 0.14,  0.00, 0.0585, 0.00,   0.000, 0.000, 0.000,   0.02,  0.34, -0.10,  0.0, 1.0, 0.0],
+  [0.374, -0.34,  0.078,  0.41, -0.03, 0.066, -0.02,   0.022, 0.003, 0.000,   0.01,  0.24,  0.00,  1.0, 0.0, 0.0],
 
   // ACT 04 [0.380..0.490]: Exact Matched Cycles Skincare Vanity -> Smooth Cold (-10°C) & Hot (+45°C) Crossfade!
   [0.382, -0.34, 0.078,  0.41, -0.03, 0.066, -0.02,   0.022, 0.003, 0.000,   0.01,  0.24,  0.00,  1.0, 0.0, 0.0],
@@ -1387,24 +1524,63 @@ function updateStageDom(s, elapsed) {
   }
 
   // --------------------------------------------------------------------------
-  // ACT 3: MAGNIFIER PORTAL -> FINAL CARD EXPANDS FULL-SCREEN INTO ACT 4!
+  // ACT 3: PHASE A SHAKE-TO-SWITCH MODES -> PHASE B MAGNIFIER PORTAL -> ACT 4!
   // --------------------------------------------------------------------------
   const zoomBackdrop = document.getElementById("portable-giant-backdrop");
   const zoomWord = document.getElementById("portable-zoom-word");
 
   if (activeKey === "portable") {
-    const zoomIn = smoothStepRange(s, 0.228, 0.264);
-    const galEnter = smoothStepRange(s, 0.266, 0.282);
-    const portalExpand = smoothStepRange(s, 0.344, 0.372);
-    const portalFadeOut = 1 - smoothStepRange(s, 0.364, 0.384);
+    const shakeIn = smoothStepRange(s, 0.216, 0.226);
+    const zoomIn = smoothStepRange(s, 0.222, 0.278);
+    const galEnter = smoothStepRange(s, 0.282, 0.298);
+    const portalExpand = smoothStepRange(s, 0.348, 0.373);
+    const portalFadeOut = 1 - smoothStepRange(s, 0.365, 0.384);
+
+    // Scroll-driven Shake-to-Switch checkpoints across Phase 3A (Hydrate -> Infuse -> Clean)
+    if (s >= 0.218 && s < 0.281) {
+      const bucket = s < 0.241 ? 0 : (s < 0.261 ? 1 : 2);
+      if (!shakeState.wasInShakeZone) {
+        shakeState.wasInShakeZone = true;
+        shakeState.lastScrollBucket = bucket;
+        shakeState.idleDemoTimer = 0.6;
+        if (!state.spraying) clearMistParticles();
+        selectUiMode(MODE_ORDER[bucket], true, 0);
+      } else if (bucket !== shakeState.lastScrollBucket) {
+        const dir = bucket > shakeState.lastScrollBucket ? 1 : -1;
+        shakeState.lastScrollBucket = bucket;
+        triggerDeviceShake(MODE_ORDER[bucket], dir, true);
+      }
+    } else {
+      shakeState.wasInShakeZone = false;
+      shakeState.idleDemoTimer = 0;
+    }
 
     if (zoomBackdrop && zoomWord) {
-      const zAlpha = smoothStepRange(s, 0.226, 0.238) * (1 - smoothStepRange(s, 0.265, 0.278));
-      const zScale = 0.18 + zoomIn * 0.88 + galEnter * 0.22;
-      zoomBackdrop.style.opacity = `${zAlpha}`;
+      const zAlpha = smoothStepRange(s, 0.220, 0.232) * (1 - smoothStepRange(s, 0.276, 0.290)) * 0.11;
+      const zScale = 0.62 + zoomIn * 0.42 + galEnter * 0.18;
+      zoomBackdrop.style.opacity = `${zAlpha.toFixed(3)}`;
       zoomWord.style.transform = `scale(${zScale.toFixed(3)})`;
       zoomWord.style.filter = `blur(${(galEnter * 8).toFixed(1)}px)`;
     }
+
+    const shakeLeft = document.getElementById("shake-stage-left");
+    const shakeRight = document.getElementById("shake-stage-right");
+    const imuTag = document.getElementById("reticle-imu-tag");
+    const rlm = document.getElementById("reticle-live-mode");
+    const shakeVis = shakeIn * (1 - smoothStepRange(s, 0.278, 0.290));
+
+    if (shakeLeft) {
+      shakeLeft.style.opacity = `${shakeVis}`;
+      shakeLeft.style.transform = `translateY(-50%) translateX(${(1 - shakeVis) * -28}px)`;
+      shakeLeft.style.pointerEvents = shakeVis > 0.45 ? "auto" : "none";
+    }
+    if (shakeRight) {
+      shakeRight.style.opacity = `${shakeVis}`;
+      shakeRight.style.transform = `translateY(-50%) translateX(${(1 - shakeVis) * 28}px)`;
+      shakeRight.style.pointerEvents = shakeVis > 0.45 ? "auto" : "none";
+    }
+    if (imuTag) imuTag.style.opacity = `${1 - galEnter}`;
+    if (rlm) rlm.style.opacity = `${1 - galEnter}`;
 
     const dBox = document.getElementById("portable-dashed-box");
     const fDot = document.getElementById("portable-frame-dot");
@@ -1424,8 +1600,8 @@ function updateStageDom(s, elapsed) {
     const W = window.innerWidth, H = window.innerHeight;
     const basePortalW = 418;
     const basePortalH = Math.min(680, H * 0.76);
-    const curW = THREE.MathUtils.lerp(THREE.MathUtils.lerp(388, basePortalW, galEnter), W, portalExpand);
-    const curH = THREE.MathUtils.lerp(THREE.MathUtils.lerp(388, basePortalH, galEnter), H, portalExpand);
+    const curW = THREE.MathUtils.lerp(THREE.MathUtils.lerp(420, basePortalW, galEnter), W, portalExpand);
+    const curH = THREE.MathUtils.lerp(THREE.MathUtils.lerp(420, basePortalH, galEnter), H, portalExpand);
     const curPad = THREE.MathUtils.lerp(6, 0, portalExpand);
 
     if (dBox) {
@@ -1443,15 +1619,15 @@ function updateStageDom(s, elapsed) {
     const chromeVis = galEnter * (1 - portalExpand);
     if (bgStage) bgStage.style.opacity = `${chromeVis}`;
     if (innerClip) innerClip.style.opacity = `${galEnter}`;
-    if (pCopy) pCopy.style.opacity = `${1 - portalExpand}`;
+    if (pCopy) pCopy.style.opacity = `${chromeVis}`;
     if (pPrompt) pPrompt.style.opacity = `${0.82 * (1 - portalExpand)}`;
     if (pSub) pSub.classList.toggle("visible", galEnter > 0.45 && portalExpand < 0.5);
     if (bridgeBanner) bridgeBanner.style.opacity = `${Math.max(0, 1 - portalExpand * 1.6)}`;
-    if (bridgeEmpty) bridgeEmpty.style.opacity = `${smoothStepRange(s, 0.354, 0.374)}`;
+    if (bridgeEmpty) bridgeEmpty.style.opacity = `${smoothStepRange(s, 0.356, 0.374)}`;
 
     // Synchronized Dual-Track Translation -> Final Card #8 Expands to 100vw x 100vh!
     if (galEnter > 0.02 && bgTrack && zoomTrack) {
-      const stripU = smoothStepRange(s, 0.280, 0.344);
+      const stripU = smoothStepRange(s, 0.298, 0.348);
       const steps = 7;
       bgTrack.style.transform = `translateX(${(-stripU * steps * 188).toFixed(1)}px)`;
       if (bridgeCard) {
@@ -1460,8 +1636,9 @@ function updateStageDom(s, elapsed) {
       }
       zoomTrack.style.transform = `translateX(${(-stripU * steps * 406).toFixed(1)}px)`;
     }
-  } else if (zoomBackdrop) {
-    zoomBackdrop.style.opacity = "0";
+  } else {
+    shakeState.wasInShakeZone = false;
+    if (zoomBackdrop) zoomBackdrop.style.opacity = "0";
   }
 
   // --------------------------------------------------------------------------
@@ -1784,7 +1961,40 @@ function animate() {
   }
 
   if (heroUnit) {
-    const inAct3Gallery = state.s >= 0.274 && state.s < 0.364;
+    const inAct3Gallery = state.s >= 0.292 && state.s < 0.364;
+    if (heroUnit.sensorDecal) heroUnit.sensorDecal.visible = explodeU < 0.01;
+
+    // Autonomous Idle Shake Demo Loop in Act 3A (every 3.1s when stationary so visitors immediately see Shake-to-Switch!)
+    if (state.s >= 0.220 && state.s < 0.278 && Math.abs(state.targetS - state.s) < 0.002 && !shakeState.active) {
+      shakeState.idleDemoTimer += dt;
+      if (shakeState.idleDemoTimer >= 3.1) {
+        shakeState.idleDemoTimer = 0;
+        triggerDeviceShake(null, 0, true);
+      }
+    }
+
+    // Advance Expressive Bilateral G-Sensor Wrist-Shake Impulse (left-right-settle around lower-palm fulcrum!)
+    let shakeRoll = 0, shakeYaw = 0, shakeArcZ = 0, shakeArcY = 0;
+    if (shakeState.active) {
+      shakeState.t += dt;
+      const u = Math.min(1, shakeState.t / shakeState.duration);
+      if (u >= 0.28 && !shakeState.switchedMidway && shakeState.pendingMode) {
+        shakeState.switchedMidway = true;
+        selectUiMode(shakeState.pendingMode, true, shakeState.dir);
+      }
+      // Crisp 2-oscillation bilateral wrist shake: +/-22.5 deg primary swing -> -/+16 deg counter swing -> smooth settle!
+      const env = Math.sin(Math.PI * Math.pow(u, 0.58)) * Math.exp(-1.55 * u);
+      const wave = Math.sin(u * Math.PI * 3.4) * env * shakeState.dir;
+      shakeRoll = wave * 0.54;
+      shakeYaw = -wave * 0.26;
+      shakeArcZ = Math.sin(shakeRoll) * 0.038;
+      shakeArcY = -(1 - Math.cos(shakeRoll)) * 0.020;
+      if (u >= 1) shakeState.active = false;
+    }
+    const arcLeft = document.getElementById("shake-arc-left");
+    const arcRight = document.getElementById("shake-arc-right");
+    if (arcLeft) arcLeft.classList.toggle("is-active", shakeRoll < -0.06);
+    if (arcRight) arcRight.classList.toggle("is-active", shakeRoll > 0.06);
 
     if (state.useSpringPod) {
       const force = (state.targetPodMm - state.podMm) * 185;
@@ -1838,8 +2048,8 @@ function animate() {
       const freeHoverMul = shadowVis > 0.5 ? 0.15 : 1.0;
       const hoverMul = THREE.MathUtils.lerp(freeHoverMul, 0.14, state.handBlend);
       heroUnit.root.rotation.set(
-        rx + state.smoothMouseY * 0.045 * hoverMul,
-        ry + state.smoothMouseX * 0.085 * hoverMul,
+        rx + shakeRoll + state.smoothMouseY * 0.045 * hoverMul,
+        ry + shakeYaw + state.smoothMouseX * 0.085 * hoverMul,
         rz
       );
 
@@ -1852,7 +2062,11 @@ function animate() {
         czComp = -_projVec.z * centerLock;
       }
 
-      heroUnit.root.position.set(px + cxComp + handHoverX, py + floatY + cyComp + handHoverY, pz + czComp);
+      heroUnit.root.position.set(
+        px + cxComp + handHoverX,
+        py + floatY + cyComp + handHoverY + shakeArcY,
+        pz + czComp + shakeArcZ
+      );
     }
 
     if (effShadowAlpha > 0.01) {

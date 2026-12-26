@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NanoHydra Go — Pocket Smart Supersonic Skincare</title>
-  <link rel="stylesheet" href="./styles.css?v=v14_slowdrip" />
+  <link rel="stylesheet" href="./styles.css?v=v16_shake_polish" />
   <script type="importmap">
     {
       "imports": {
@@ -53,7 +53,7 @@
   <!-- ==================================================================== -->
   <!-- Act 3 Scroll-Zooming Colossal Typography Backdrop -->
   <div id="portable-giant-backdrop" aria-hidden="true">
-    <div id="portable-zoom-word">it goes everywhere</div>
+    <div id="portable-zoom-word">shake to switch</div>
   </div>
 
   <!-- Persistent Three.js WebGL Stage (Device + 3D Hand + 3D Exploded Modules + 3D Refill + Mist) -->
@@ -235,10 +235,64 @@
       </div>
     </section>
 
-    <!-- ACT 03 // DUAL-SCALE MAGNIFIER PORTAL -> FINAL CARD EXPANDS SEAMLESSLY INTO ACT 4 -->
+    <!-- ACT 03 // PHASE A: SHAKE BODY TO SWITCH MODES -> PHASE B: MAGNIFIER PORTAL INTO ACT 4 -->
     <section class="ui-stage" id="stage-portable">
       <div id="portable-warm-corner" aria-hidden="true"></div>
 
+      <!-- Phase 3A Left Editorial Copy: Shake Body to Switch Modes -->
+      <div class="shake-stage-left" id="shake-stage-left">
+        <span class="shake-eyebrow">BUILT-IN G-SENSOR · MOTION CONTROL</span>
+        <h2 class="shake-headline">Shake to<br />switch modes.</h2>
+        <p class="shake-desc">
+          One gentle wrist tilt cycles effortlessly across 3 targeted dot-matrix care modes — zero menu buttons, instant tactile feedback.
+        </p>
+        <div class="shake-cta-row">
+          <button class="shake-trigger-btn" id="btn-trigger-shake" type="button">
+            <span class="shake-arrows-ico">⇄</span>
+            <span>SHAKE BODY TO SWITCH</span>
+          </button>
+          <span class="shake-gesture-hint">SCROLL · CLICK · OR FLICK CURSOR ACROSS DEVICE</span>
+        </div>
+      </div>
+
+      <!-- Phase 3A Right Live 3-Mode Dot-Matrix Telemetry Stack -->
+      <div class="shake-stage-right" id="shake-stage-right">
+        <div class="ssr-kicker">3 TARGETED DOT-MATRIX MODES</div>
+        <button class="shake-mode-card active" data-shake-mode="hydrate" type="button">
+          <span class="smc-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><g fill="currentColor"><circle cx="14" cy="4" r="1.6"/><circle cx="14" cy="7.5" r="1.6"/><circle cx="10.5" cy="11" r="1.6"/><circle cx="14" cy="11" r="1.6"/><circle cx="17.5" cy="11" r="1.6"/><circle cx="7" cy="14.5" r="1.6"/><circle cx="10.5" cy="14.5" r="1.6"/><circle cx="14" cy="14.5" r="1.6"/><circle cx="17.5" cy="14.5" r="1.6"/><circle cx="21" cy="14.5" r="1.6"/><circle cx="7" cy="18" r="1.6"/><circle cx="10.5" cy="18" r="1.6"/><circle cx="14" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/><circle cx="21" cy="18" r="1.6"/><circle cx="10.5" cy="21.5" r="1.6"/><circle cx="14" cy="21.5" r="1.6"/><circle cx="17.5" cy="21.5" r="1.6"/></g></svg>
+          </span>
+          <span class="smc-meta">
+            <strong>Hydrate</strong>
+            <small>01 // Daily Micro-Mist</small>
+          </span>
+          <i class="smc-dot"></i>
+        </button>
+
+        <button class="shake-mode-card" data-shake-mode="infuse" type="button">
+          <span class="smc-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><g fill="currentColor"><circle cx="14" cy="4.5" r="1.55"/><circle cx="17.5" cy="4.5" r="1.55"/><circle cx="21" cy="4.5" r="1.55"/><circle cx="10.5" cy="8" r="1.55"/><circle cx="14" cy="8" r="1.55"/><circle cx="17.5" cy="8" r="1.55"/><circle cx="7" cy="11.5" r="1.55"/><circle cx="10.5" cy="11.5" r="1.55"/><circle cx="14" cy="11.5" r="1.55"/><circle cx="7" cy="15" r="1.55"/><circle cx="10.5" cy="15" r="1.55"/><circle cx="14" cy="15" r="1.55"/><circle cx="17.5" cy="15" r="1.55"/><circle cx="21" cy="15" r="1.55"/><circle cx="14" cy="18.5" r="1.55"/><circle cx="17.5" cy="18.5" r="1.55"/><circle cx="21" cy="18.5" r="1.55"/><circle cx="10.5" cy="22" r="1.55"/><circle cx="14" cy="22" r="1.55"/><circle cx="17.5" cy="22" r="1.55"/></g></svg>
+          </span>
+          <span class="smc-meta">
+            <strong>Infuse</strong>
+            <small>02 // Deep Essence Surge</small>
+          </span>
+          <i class="smc-dot"></i>
+        </button>
+
+        <button class="shake-mode-card" data-shake-mode="clean" type="button">
+          <span class="smc-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><g fill="currentColor"><circle cx="20.5" cy="5.5" r="1.5"/><circle cx="17.3" cy="8.7" r="1.5"/><circle cx="20.5" cy="8.7" r="1.5"/><circle cx="23.7" cy="8.7" r="1.5"/><circle cx="20.5" cy="11.9" r="1.5"/><circle cx="11" cy="11.9" r="1.5"/><circle cx="7.8" cy="15.1" r="1.5"/><circle cx="11" cy="15.1" r="1.5"/><circle cx="14.2" cy="15.1" r="1.5"/><circle cx="4.6" cy="18.3" r="1.5"/><circle cx="7.8" cy="18.3" r="1.5"/><circle cx="11" cy="18.3" r="1.5"/><circle cx="14.2" cy="18.3" r="1.5"/><circle cx="17.4" cy="18.3" r="1.5"/><circle cx="7.8" cy="21.5" r="1.5"/><circle cx="11" cy="21.5" r="1.5"/><circle cx="14.2" cy="21.5" r="1.5"/><circle cx="11" cy="24.7" r="1.5"/></g></svg>
+          </span>
+          <span class="smc-meta">
+            <strong>Clean</strong>
+            <small>03 // Nozzle Self-Clean</small>
+          </span>
+          <i class="smc-dot"></i>
+        </button>
+      </div>
+
+      <!-- Phase 3B Left Copy: Lifestyle Magnifier Portal -->
       <div class="portable-left-copy" id="portable-copy">
         <span class="portable-eyebrow">SO PORTABLE,</span>
         <strong class="portable-settled-sub" id="portable-settled-sub">it goes everywhere</strong>
@@ -260,6 +314,7 @@
 
       <!-- Centered Dashed Reticle -> Tall Magnifier Portal -> Expands Full-Screen Into Act 4! -->
       <div class="portable-center-frame" id="portable-dashed-box">
+        <span class="reticle-imu-tag" id="reticle-imu-tag">IMU · ±18° WRIST TILT</span>
         <span class="focus-frame-dot" id="portable-frame-dot"></span>
 
         <div class="cad-circle-ring" id="portable-reticle">
@@ -268,10 +323,26 @@
           <i class="cad-tick is-s"></i>
           <i class="cad-tick is-w"></i>
           <span class="cad-orbit-dot" id="cad-orbit-dot"></span>
+
+          <!-- Bilateral Wrist-Tilt Motion Arcs (matching official 轻摇切换模式 gesture diagram) -->
+          <svg class="shake-tilt-arc is-left" id="shake-arc-left" viewBox="0 0 64 140" aria-hidden="true">
+            <path d="M46 118 C16 88, 16 52, 44 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 4"/>
+            <path d="M35 23 L45 20 L43 31" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="shake-tilt-arc is-right" id="shake-arc-right" viewBox="0 0 64 140" aria-hidden="true">
+            <path d="M18 118 C48 88, 48 52, 20 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 4"/>
+            <path d="M29 23 L19 20 L21 31" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+
           <i class="cad-corner tl"></i>
           <i class="cad-corner tr"></i>
           <i class="cad-corner bl"></i>
           <i class="cad-corner br"></i>
+        </div>
+
+        <div class="reticle-live-mode" id="reticle-live-mode">
+          <span class="rlm-dot"></span>
+          <span id="reticle-live-mode-txt">01 / 03 · HYDRATE</span>
         </div>
 
         <div class="magnifier-inner-clip" id="magnifier-inner-clip">
@@ -842,6 +913,6 @@
   <!-- Virtual Scroll Track -->
   <div id="virtual-scroll-spacer"></div>
 
-  <script type="module" src="./app.js?v=v14_slowdrip"></script>
+  <script type="module" src="./app.js?v=v16_shake_polish"></script>
 </body>
 </html>

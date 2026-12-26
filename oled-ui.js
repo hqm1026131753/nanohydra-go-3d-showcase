@@ -1,54 +1,93 @@
 import * as THREE from "three";
 
+// 100% Pixel-Calibrated Official Dot-Matrix Modes from E:\Kiming\补水棒go\补水棒UI_A02
+// Source master canvas: 320 x 640 (rendered here at exact 2x superscale: 640 x 1280)
 const EMBEDDED_UI_MODES = {
   hydrate: {
     label: "Hydrate",
-    subtitle: "01 // MICRO-MIST",
+    zhLabel: "移动保湿",
+    subtitle: "01 // DAILY MICRO-MIST",
     indicatorIndex: 0,
     dots: [
-      { x: 0.5, y: 0.26, r: 0.023 }, { x: 0.5, y: 0.31, r: 0.023 },
-      { x: 0.432, y: 0.36, r: 0.023 }, { x: 0.5, y: 0.36, r: 0.023 }, { x: 0.568, y: 0.36, r: 0.023 },
-      { x: 0.364, y: 0.41, r: 0.023 }, { x: 0.432, y: 0.41, r: 0.023 }, { x: 0.5, y: 0.41, r: 0.023 }, { x: 0.568, y: 0.41, r: 0.023 }, { x: 0.636, y: 0.41, r: 0.023 },
-      { x: 0.364, y: 0.46, r: 0.023 }, { x: 0.432, y: 0.46, r: 0.023 }, { x: 0.5, y: 0.46, r: 0.023 }, { x: 0.568, y: 0.46, r: 0.023 }, { x: 0.636, y: 0.46, r: 0.023 },
-      { x: 0.364, y: 0.51, r: 0.023 }, { x: 0.432, y: 0.51, r: 0.023 }, { x: 0.5, y: 0.51, r: 0.023 }, { x: 0.568, y: 0.51, r: 0.023 }, { x: 0.636, y: 0.51, r: 0.023 },
-      { x: 0.432, y: 0.56, r: 0.023 }, { x: 0.5, y: 0.56, r: 0.023 }, { x: 0.568, y: 0.56, r: 0.023 },
+      { x: 0.4984, y: 0.2305, r: 0.0373 },
+      { x: 0.4984, y: 0.2867, r: 0.0373 },
+      { x: 0.3859, y: 0.3430, r: 0.0373 }, { x: 0.4984, y: 0.3430, r: 0.0373 }, { x: 0.6109, y: 0.3430, r: 0.0373 },
+      { x: 0.2734, y: 0.3992, r: 0.0373 }, { x: 0.3859, y: 0.3992, r: 0.0373 }, { x: 0.4984, y: 0.3992, r: 0.0373 }, { x: 0.6109, y: 0.3992, r: 0.0373 }, { x: 0.7234, y: 0.3992, r: 0.0373 },
+      { x: 0.2734, y: 0.4555, r: 0.0373 }, { x: 0.3859, y: 0.4555, r: 0.0373 }, { x: 0.4984, y: 0.4555, r: 0.0373 }, { x: 0.6109, y: 0.4555, r: 0.0373 }, { x: 0.7234, y: 0.4555, r: 0.0373 },
+      { x: 0.2734, y: 0.5117, r: 0.0373 }, { x: 0.3859, y: 0.5117, r: 0.0373 }, { x: 0.4984, y: 0.5117, r: 0.0373 }, { x: 0.6109, y: 0.5117, r: 0.0373 }, { x: 0.7234, y: 0.5117, r: 0.0373 },
+      { x: 0.3859, y: 0.5680, r: 0.0373 }, { x: 0.4984, y: 0.5680, r: 0.0373 }, { x: 0.6109, y: 0.5680, r: 0.0373 },
     ],
   },
   infuse: {
     label: "Infuse",
-    subtitle: "02 // DEEP SURGE",
+    zhLabel: "强效导入",
+    subtitle: "02 // DEEP ESSENCE SURGE",
     indicatorIndex: 1,
     dots: [
-      { x: 0.432, y: 0.24, r: 0.023 }, { x: 0.5, y: 0.24, r: 0.023 }, { x: 0.568, y: 0.24, r: 0.023 },
-      { x: 0.364, y: 0.29, r: 0.023 }, { x: 0.432, y: 0.29, r: 0.023 }, { x: 0.5, y: 0.29, r: 0.023 }, { x: 0.568, y: 0.29, r: 0.023 }, { x: 0.636, y: 0.29, r: 0.023 },
-      { x: 0.364, y: 0.34, r: 0.023 }, { x: 0.432, y: 0.34, r: 0.023 }, { x: 0.5, y: 0.34, r: 0.023 }, { x: 0.568, y: 0.34, r: 0.023 }, { x: 0.636, y: 0.34, r: 0.023 },
-      { x: 0.296, y: 0.39, r: 0.023 }, { x: 0.364, y: 0.39, r: 0.023 }, { x: 0.432, y: 0.39, r: 0.023 }, { x: 0.5, y: 0.39, r: 0.023 }, { x: 0.568, y: 0.39, r: 0.023 }, { x: 0.636, y: 0.39, r: 0.023 }, { x: 0.704, y: 0.39, r: 0.023 },
-      { x: 0.296, y: 0.44, r: 0.023 }, { x: 0.364, y: 0.44, r: 0.023 }, { x: 0.432, y: 0.44, r: 0.023 }, { x: 0.5, y: 0.44, r: 0.023 }, { x: 0.568, y: 0.44, r: 0.023 }, { x: 0.636, y: 0.44, r: 0.023 }, { x: 0.704, y: 0.44, r: 0.023 },
-      { x: 0.364, y: 0.49, r: 0.023 }, { x: 0.432, y: 0.49, r: 0.023 }, { x: 0.5, y: 0.49, r: 0.023 }, { x: 0.568, y: 0.49, r: 0.023 }, { x: 0.636, y: 0.49, r: 0.023 },
-      { x: 0.364, y: 0.54, r: 0.023 }, { x: 0.432, y: 0.54, r: 0.023 }, { x: 0.5, y: 0.54, r: 0.023 }, { x: 0.568, y: 0.54, r: 0.023 }, { x: 0.636, y: 0.54, r: 0.023 },
-      { x: 0.432, y: 0.59, r: 0.023 }, { x: 0.5, y: 0.59, r: 0.023 }, { x: 0.568, y: 0.59, r: 0.023 },
+      { x: 0.4984, y: 0.2367, r: 0.0373 }, { x: 0.6109, y: 0.2367, r: 0.0373 }, { x: 0.7234, y: 0.2367, r: 0.0373 },
+      { x: 0.3859, y: 0.2930, r: 0.0373 }, { x: 0.4984, y: 0.2930, r: 0.0373 }, { x: 0.6109, y: 0.2930, r: 0.0373 },
+      { x: 0.2734, y: 0.3492, r: 0.0373 }, { x: 0.3859, y: 0.3492, r: 0.0373 }, { x: 0.4984, y: 0.3492, r: 0.0373 },
+      { x: 0.2734, y: 0.4055, r: 0.0373 }, { x: 0.3859, y: 0.4055, r: 0.0373 }, { x: 0.4984, y: 0.4055, r: 0.0373 }, { x: 0.6109, y: 0.4055, r: 0.0373 }, { x: 0.7234, y: 0.4055, r: 0.0373 },
+      { x: 0.4984, y: 0.4617, r: 0.0373 }, { x: 0.6109, y: 0.4617, r: 0.0373 }, { x: 0.7234, y: 0.4617, r: 0.0373 },
+      { x: 0.3859, y: 0.5180, r: 0.0373 }, { x: 0.4984, y: 0.5180, r: 0.0373 }, { x: 0.6109, y: 0.5180, r: 0.0373 },
+      { x: 0.2734, y: 0.5742, r: 0.0373 }, { x: 0.3859, y: 0.5742, r: 0.0373 }, { x: 0.4984, y: 0.5742, r: 0.0373 },
     ],
   },
   clean: {
     label: "Clean",
-    subtitle: "03 // PORE PURIFY",
+    zhLabel: "自清洁",
+    subtitle: "03 // NOZZLE SELF-CLEAN",
     indicatorIndex: 2,
     dots: [
-      { x: 0.432, y: 0.27, r: 0.023 }, { x: 0.5, y: 0.27, r: 0.023 }, { x: 0.568, y: 0.27, r: 0.023 },
-      { x: 0.364, y: 0.33, r: 0.023 }, { x: 0.432, y: 0.33, r: 0.023 }, { x: 0.5, y: 0.33, r: 0.023 }, { x: 0.568, y: 0.33, r: 0.023 }, { x: 0.636, y: 0.33, r: 0.023 },
-      { x: 0.432, y: 0.39, r: 0.023 }, { x: 0.5, y: 0.39, r: 0.023 }, { x: 0.568, y: 0.39, r: 0.023 },
-      { x: 0.364, y: 0.45, r: 0.023 }, { x: 0.432, y: 0.45, r: 0.023 }, { x: 0.5, y: 0.45, r: 0.023 }, { x: 0.568, y: 0.45, r: 0.023 }, { x: 0.636, y: 0.45, r: 0.023 },
-      { x: 0.432, y: 0.51, r: 0.023 }, { x: 0.5, y: 0.51, r: 0.023 }, { x: 0.568, y: 0.51, r: 0.023 },
-      { x: 0.5, y: 0.57, r: 0.023 },
+      { x: 0.7234, y: 0.2367, r: 0.0373 },
+      { x: 0.6109, y: 0.2930, r: 0.0373 }, { x: 0.7234, y: 0.2930, r: 0.0373 }, { x: 0.8359, y: 0.2930, r: 0.0373 },
+      { x: 0.3859, y: 0.3492, r: 0.0373 }, { x: 0.7234, y: 0.3492, r: 0.0373 },
+      { x: 0.2734, y: 0.4055, r: 0.0373 }, { x: 0.3859, y: 0.4055, r: 0.0373 }, { x: 0.4984, y: 0.4055, r: 0.0373 },
+      { x: 0.1609, y: 0.4617, r: 0.0373 }, { x: 0.2734, y: 0.4617, r: 0.0373 }, { x: 0.3859, y: 0.4617, r: 0.0373 }, { x: 0.4984, y: 0.4617, r: 0.0373 }, { x: 0.6109, y: 0.4617, r: 0.0373 },
+      { x: 0.2734, y: 0.5180, r: 0.0373 }, { x: 0.3859, y: 0.5180, r: 0.0373 }, { x: 0.4984, y: 0.5180, r: 0.0373 },
+      { x: 0.3859, y: 0.5742, r: 0.0373 },
     ],
   },
 };
 
+// Active misting 5x5 graduated vapor matrix matching official 喷雾中 UI
+const MISTING_DOTS = [];
+for (let rIdx = 0; rIdx < 5; rIdx++) {
+  const y = 0.2930 + rIdx * 0.05625;
+  const rowBaseAlpha = [0.20, 0.44, 0.82, 0.96, 0.98][rIdx];
+  for (let cIdx = -2; cIdx <= 2; cIdx++) {
+    const edgeSoft = Math.abs(cIdx) === 2 && rIdx < 2 ? 0.65 : 1.0;
+    MISTING_DOTS.push({
+      x: 0.4984 + cIdx * 0.1125,
+      y,
+      r: 0.0355,
+      baseAlpha: rowBaseAlpha * edgeSoft,
+      row: rIdx,
+      col: cIdx,
+    });
+  }
+}
+
+function drawRoundedRect(ctx, x, y, w, h, rad) {
+  const r = Math.min(rad, w * 0.5, h * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
 export class OledDisplayController {
   constructor() {
     this.canvas = document.createElement("canvas");
-    this.canvas.width = 512;
-    this.canvas.height = 1024;
+    this.canvas.width = 640;
+    this.canvas.height = 1280;
     this.ctx = this.canvas.getContext("2d");
 
     this.texture = new THREE.CanvasTexture(this.canvas);
@@ -60,115 +99,153 @@ export class OledDisplayController {
 
     this.modes = EMBEDDED_UI_MODES;
     this.currentMode = "hydrate";
-    this.modeSwitchTime = 0;
+    this.modeSwitchTime = -10;
+    this.slideDir = 0;
     this.elapsed = 0;
   }
 
   async loadModes() {
     this.modes = EMBEDDED_UI_MODES;
-    this.setMode("hydrate");
+    this.setMode("hydrate", 0);
+    this.modeSwitchTime = -10;
     return this.modes;
   }
 
-  setMode(modeKey) {
+  setMode(modeKey, slideDir = 0) {
     if (!this.modes || !this.modes[modeKey]) return;
-    this.currentMode = modeKey;
-    this.modeSwitchTime = this.elapsed;
+    if (this.currentMode !== modeKey || slideDir !== 0) {
+      this.currentMode = modeKey;
+      this.slideDir = slideDir;
+      this.modeSwitchTime = this.elapsed;
+    }
   }
 
-  cycleMode() {
+  cycleMode(slideDir = 1) {
     const order = ["hydrate", "infuse", "clean"];
-    const next = order[(order.indexOf(this.currentMode) + 1) % order.length];
-    this.setMode(next);
+    const idx = order.indexOf(this.currentMode);
+    const step = slideDir < 0 ? -1 : 1;
+    const next = order[(idx + step + order.length) % order.length];
+    this.setMode(next, slideDir);
     return next;
   }
 
   update(dt, isSpraying = false) {
     this.elapsed += dt;
     if (!this.modes) return;
-    const ctx = this.ctx, W = 512, H = 1024;
+    const ctx = this.ctx, W = 640, H = 1280;
     ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, W, H);
 
-    const tSince = this.elapsed - this.modeSwitchTime;
-    const fadeAlpha = Math.min(1, tSince / 0.28);
+    const tSince = Math.max(0, this.elapsed - this.modeSwitchTime);
+    const switchU = Math.min(1, tSince / 0.26);
+    const switchEase = 1 - Math.pow(1 - switchU, 3);
+    const slideOffsetX = (1 - switchEase) * 52 * this.slideDir;
 
-    // Top status bar: Bluetooth + Battery
+    // 1. Top Status Bar: 1:1 Official Bluetooth Rune (left) + Left-Nub Rounded Battery (right)
     ctx.save();
-    ctx.globalAlpha = 0.88;
-    ctx.strokeStyle = "#eef2f8";
-    ctx.fillStyle = "#eef2f8";
-    ctx.lineWidth = 4.5;
+    const statusColor = "#c4c8cf";
+    ctx.strokeStyle = statusColor;
+    ctx.fillStyle = statusColor;
+    ctx.lineWidth = 8.5;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    const bx = 58, by = 56, bh = 22;
+
+    // Bluetooth icon (cx = 62, cy = 62, total height = 84)
+    const bx = 62, by = 62, bh = 42;
     ctx.beginPath();
-    ctx.moveTo(bx, by - bh); ctx.lineTo(bx + 13, by - bh * 0.5); ctx.lineTo(bx - 11, by + bh * 0.5);
-    ctx.moveTo(bx, by - bh); ctx.lineTo(bx, by + bh); ctx.lineTo(bx + 13, by + bh * 0.5); ctx.lineTo(bx - 11, by - bh * 0.5);
+    ctx.moveTo(bx, by - bh);
+    ctx.lineTo(bx + 27, by - bh * 0.5);
+    ctx.lineTo(bx - 25, by + bh * 0.5);
+    ctx.moveTo(bx, by - bh);
+    ctx.lineTo(bx, by + bh);
+    ctx.lineTo(bx + 27, by + bh * 0.5);
+    ctx.lineTo(bx - 25, by - bh * 0.5);
     ctx.stroke();
 
-    ctx.lineWidth = 4;
-    ctx.strokeRect(386, 39, 80, 34);
-    ctx.fillRect(377, 48, 5, 16);
-    ctx.fillRect(395, 47, 62, 18);
+    // Battery icon with authentic LEFT terminal nub + rounded outer body + right-aligned charge block
+    drawRoundedRect(ctx, 463, 49, 13, 26, 5);
+    ctx.fill();
+    ctx.lineWidth = 8.5;
+    drawRoundedRect(ctx, 478, 25, 130, 74, 15);
+    ctx.stroke();
+    drawRoundedRect(ctx, 512, 41, 80, 42, 4);
+    ctx.fill();
     ctx.restore();
 
+    // 2. Subtle Unlit Physical Micro-LED Matrix Lattice (7x7 faint hardware dots)
+    ctx.fillStyle = "rgba(255, 255, 255, 0.024)";
+    for (let r = 0; r < 7; r++) {
+      const gy = (0.2367 + r * 0.05625) * H;
+      for (let c = -3; c <= 3; c++) {
+        const gx = (0.4984 + c * 0.1125) * W;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 0.036 * W, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     const modeData = this.modes[this.currentMode];
-    if (modeData && modeData.dots) {
+
+    // 3. Active Dot-Matrix Icon (or Authentic 5x5 Rising Vapor Matrix when Spraying)
+    if (isSpraying) {
+      for (const md of MISTING_DOTS) {
+        const wave = Math.sin(this.elapsed * 9.5 + md.row * 1.15 + Math.abs(md.col) * 0.45) * 0.5 + 0.5;
+        const driftY = -((this.elapsed * 2.2) % 1.0) * 10.0 * (1 - md.row * 0.15);
+        const alpha = Math.min(1, md.baseAlpha * (0.72 + 0.36 * wave));
+        const rad = md.r * W * (0.90 + 0.14 * wave);
+        ctx.beginPath();
+        ctx.arc(md.x * W, md.y * H + driftY, rad, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+        ctx.fill();
+      }
+    } else if (modeData && modeData.dots) {
       for (const d of modeData.dots) {
-        const delay = Math.max(0, (0.65 - d.y) * 0.32);
-        const lt = Math.max(0, (tSince - delay) / 0.32);
-        const bloom = lt >= 1 ? 1 : 1 - Math.pow(1 - lt, 3);
-
-        let pulse = 0.94 + 0.06 * Math.sin(this.elapsed * 2.4 - d.y * 5.0);
-        let yOffset = (1 - bloom) * 15;
-        let radScale = 0.25 + 0.75 * bloom;
-
-        if (isSpraying) {
-          const wave = Math.sin(this.elapsed * 13.5 - d.y * 16.0) * 0.5 + 0.5;
-          pulse = 0.65 + 0.45 * wave;
-          yOffset -= wave * 6.5;
-          radScale *= 0.92 + 0.22 * wave;
-        }
+        const distFromCenter = Math.hypot(d.x - 0.5, (d.y - 0.405) * 1.4);
+        const delay = Math.min(0.12, distFromCenter * 0.18);
+        const lt = Math.max(0, Math.min(1, (tSince - delay) / 0.22));
+        const bloom = 1 - Math.pow(1 - lt, 3);
+        const breathe = 0.96 + 0.04 * Math.sin(this.elapsed * 2.4 - d.y * 5.0);
+        const rad = Math.max(1.5, d.r * W * (0.35 + 0.65 * bloom));
 
         if (bloom > 0.02) {
           ctx.beginPath();
-          ctx.arc(d.x * W, d.y * H + yOffset, Math.max(1.2, d.r * W * radScale), 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255,255,255,${Math.min(1, bloom * pulse).toFixed(3)})`;
+          ctx.arc(d.x * W + slideOffsetX, d.y * H + (1 - bloom) * 10, rad, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, bloom * breathe).toFixed(3)})`;
           ctx.fill();
         }
       }
     }
 
-    // Mode Label in Gilroy + Active Spraying Subtitle
+    // 4. Crisp Gilroy Medium Mode Label (1:1 matching 保湿英文.png baseline y = 0.788 * H)
     ctx.save();
-    ctx.globalAlpha = fadeAlpha;
+    ctx.globalAlpha = switchEase;
     ctx.fillStyle = "#ffffff";
-    ctx.font = "600 76px 'Gilroy', -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.font = "500 122px 'Gilroy', -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(modeData.label, W * 0.5, H * 0.765 + (1 - fadeAlpha) * 10);
-
-    if (isSpraying) {
-      const blink = 0.65 + 0.35 * Math.sin(this.elapsed * 9.0);
-      ctx.globalAlpha = fadeAlpha * blink;
-      ctx.font = "600 28px 'Gilroy', sans-serif";
-      ctx.fillStyle = "#dce8ff";
-      ctx.fillText("● MISTING 3.8μm", W * 0.5, H * 0.852);
-    }
+    const displayLabel = isSpraying ? "Misting" : modeData.label;
+    ctx.fillText(displayLabel, W * 0.5 + slideOffsetX * 0.75, H * 0.788 + (1 - switchEase) * 8, 548);
     ctx.restore();
 
+    // 5. Three Equal-Radius Pagination Dots (1:1 matching 保湿英文.png / 强效.png / 清洁.png at y = 0.9492 * H)
     const activeIdx = modeData.indicatorIndex ?? 0;
+    const pageXs = [0.3734 * W, 0.4984 * W, 0.6234 * W];
+    const pageY = 0.9492 * H;
+    const pageR = 0.0250 * W;
     for (let k = 0; k < 3; k++) {
       ctx.beginPath();
-      ctx.arc(W * 0.5 + (k - 1) * 64, H * 0.935, k === activeIdx ? 12 : 9.5, 0, Math.PI * 2);
-      ctx.fillStyle = k === activeIdx ? "rgba(255,255,255,0.96)" : "rgba(255,255,255,0.24)";
+      ctx.arc(pageXs[k], pageY, pageR, 0, Math.PI * 2);
+      ctx.fillStyle = k === activeIdx ? "rgba(214, 218, 224, 0.92)" : "rgba(255, 255, 255, 0.20)";
       ctx.fill();
     }
 
+    // Clamp-to-edge black safety border (4px) so UV outside [0..1] stays pure optical black
     ctx.fillStyle = "#000000";
-    ctx.fillRect(0, 0, W, 8); ctx.fillRect(0, H - 8, W, 8);
-    ctx.fillRect(0, 0, 8, H); ctx.fillRect(W - 8, 0, 8, H);
+    ctx.fillRect(0, 0, W, 4);
+    ctx.fillRect(0, H - 4, W, 4);
+    ctx.fillRect(0, 0, 4, H);
+    ctx.fillRect(W - 4, 0, 4, H);
+
     this.texture.needsUpdate = true;
   }
 }
