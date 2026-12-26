@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { OledDisplayController } from "./oled-ui.js?v=v16_shake_polish";
-import { TactileSoundEngine } from "./sound-fx.js?v=v16_shake_polish";
+import { OledDisplayController } from "./oled-ui.js?v=v17_capsule_cad";
+import { TactileSoundEngine } from "./sound-fx.js?v=v17_capsule_cad";
 import {
   createSkincareStudioEnvironment,
   HandRig3D,
@@ -1260,9 +1260,9 @@ const TIMELINE_KEYS = [
   [0.148,  0.00, 0.0440, 0.50, 0.00, 0.0440, 0.00,   -0.004,  0.002, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
   [0.204,  0.00, 0.0440, 0.50, 0.00, 0.0440, 0.00,   -0.004,  0.002, 0.000,   0.07411, 2.72651, -0.36424,  0.0, 1.0, 0.0],
 
-  // ACT 03 [0.220..0.376]: Phase 3A Close-Up Shake-to-Switch OLED Showcase -> Phase 3B Magnifier Portal -> Act 4 Vanity!
-  [0.222, -0.415, 0.0615, 0.008, 0.00, 0.0605, 0.00,   0.000, 0.000, 0.000,   0.00,  0.00,  0.00,  0.0, 1.0, 0.0],
-  [0.278, -0.415, 0.0615, 0.016, 0.00, 0.0605, 0.00,   0.000, 0.000, 0.000,   0.00,  0.03, -0.01,  0.0, 1.0, 0.0],
+  // ACT 03 [0.220..0.376]: Phase 3A Exact 55.6vh Symmetric Front Capsule Alignment -> Phase 3B Magnifier Portal -> Act 4 Vanity!
+  [0.222, -0.455, 0.0587, 0.000, 0.00, 0.0587, 0.00,   0.000, 0.000, 0.000,   0.00,  0.00,  0.00,  0.0, 1.0, 0.0],
+  [0.278, -0.455, 0.0587, 0.000, 0.00, 0.0587, 0.00,   0.000, 0.000, 0.000,   0.00,  0.00,  0.00,  0.0, 1.0, 0.0],
   [0.296, -0.48,  0.0585, 0.14,  0.00, 0.0585, 0.00,   0.000, 0.000, 0.000,   0.02,  0.34, -0.10,  0.0, 1.0, 0.0],
   [0.374, -0.34,  0.078,  0.41, -0.03, 0.066, -0.02,   0.022, 0.003, 0.000,   0.01,  0.24,  0.00,  1.0, 0.0, 0.0],
 
@@ -1598,23 +1598,26 @@ function updateStageDom(s, elapsed) {
     const dot = document.getElementById("cad-orbit-dot");
 
     const W = window.innerWidth, H = window.innerHeight;
+    const shakeEnvW = H * 0.44;
+    const shakeEnvH = H * 0.70;
     const basePortalW = 418;
     const basePortalH = Math.min(680, H * 0.76);
-    const curW = THREE.MathUtils.lerp(THREE.MathUtils.lerp(420, basePortalW, galEnter), W, portalExpand);
-    const curH = THREE.MathUtils.lerp(THREE.MathUtils.lerp(420, basePortalH, galEnter), H, portalExpand);
+    const curW = THREE.MathUtils.lerp(THREE.MathUtils.lerp(shakeEnvW, basePortalW, galEnter), W, portalExpand);
+    const curH = THREE.MathUtils.lerp(THREE.MathUtils.lerp(shakeEnvH, basePortalH, galEnter), H, portalExpand);
     const curPad = THREE.MathUtils.lerp(6, 0, portalExpand);
+    const curRad = THREE.MathUtils.lerp(THREE.MathUtils.lerp(56, 4, galEnter), 0, portalExpand);
 
     if (dBox) {
       dBox.style.width = `${curW.toFixed(1)}px`;
       dBox.style.height = `${curH.toFixed(1)}px`;
       dBox.style.padding = `${curPad.toFixed(1)}px`;
-      dBox.style.borderColor = `rgba(250, 241, 236, ${(0.56 * (1 - portalExpand)).toFixed(2)})`;
+      dBox.style.borderRadius = `${curRad.toFixed(1)}px`;
+      dBox.style.borderColor = `rgba(250, 241, 236, ${(THREE.MathUtils.lerp(0.32, 0.56, galEnter) * (1 - portalExpand)).toFixed(2)})`;
       dBox.style.opacity = `${portalFadeOut}`;
       dBox.classList.toggle("is-portal", galEnter > 0.55);
     }
     if (fDot) fDot.style.opacity = `${1 - galEnter}`;
     if (ret) ret.style.opacity = `${1 - galEnter}`;
-    if (dot) dot.style.transform = `rotate(${elapsed * 42}deg)`;
 
     const chromeVis = galEnter * (1 - portalExpand);
     if (bgStage) bgStage.style.opacity = `${chromeVis}`;
@@ -1993,8 +1996,21 @@ function animate() {
     }
     const arcLeft = document.getElementById("shake-arc-left");
     const arcRight = document.getElementById("shake-arc-right");
+    const ghostLeft = document.getElementById("cad-ghost-left");
+    const ghostRight = document.getElementById("cad-ghost-right");
+    const protractorDot = document.getElementById("cad-orbit-dot");
     if (arcLeft) arcLeft.classList.toggle("is-active", shakeRoll < -0.06);
     if (arcRight) arcRight.classList.toggle("is-active", shakeRoll > 0.06);
+    if (ghostLeft) ghostLeft.classList.toggle("is-active", shakeRoll < -0.06);
+    if (ghostRight) ghostRight.classList.toggle("is-active", shakeRoll > 0.06);
+    if (protractorDot) {
+      const tiltNorm = THREE.MathUtils.clamp(shakeRoll / 0.34, -1, 1);
+      const pxDot = 220 + tiltNorm * 88 + Math.sin(elapsed * 1.4) * 3.5 * (shakeState.active ? 0 : 1);
+      const pyDot = 26 + Math.pow(Math.abs((pxDot - 220) / 102), 2) * 12;
+      protractorDot.setAttribute("cx", pxDot.toFixed(1));
+      protractorDot.setAttribute("cy", pyDot.toFixed(1));
+      protractorDot.setAttribute("fill", Math.abs(shakeRoll) > 0.06 ? "#ff6e89" : "#faf1ec");
+    }
 
     if (state.useSpringPod) {
       const force = (state.targetPodMm - state.podMm) * 185;
@@ -2044,8 +2060,9 @@ function animate() {
       heroUnit.root.visible = !inAct3Gallery;
       heroUnit.root.scale.setScalar(1);
 
-      // In Act 2B (handBlend > 0), keep rotation sub-pixel locked to the real hand PNG with only delicate specular shimmer!
-      const freeHoverMul = shadowVis > 0.5 ? 0.15 : 1.0;
+      // In Act 3A (0.218..0.282), lock mouse-parallax tilt near zero so the 3D capsule stays sub-pixel centered inside the 1:1 CAD capsule contour!
+      const inAct3Capsule = state.s >= 0.218 && state.s < 0.282 ? 0.10 : 1.0;
+      const freeHoverMul = (shadowVis > 0.5 ? 0.15 : 1.0) * inAct3Capsule;
       const hoverMul = THREE.MathUtils.lerp(freeHoverMul, 0.14, state.handBlend);
       heroUnit.root.rotation.set(
         rx + shakeRoll + state.smoothMouseY * 0.045 * hoverMul,
